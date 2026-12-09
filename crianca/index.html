@@ -177,6 +177,11 @@ button.danger{background:var(--tomate);border-color:var(--tomate);color:var(--ca
 a.tl,ol.refs a,details.all summary,.hsw{color:var(--berinjela)}
 .hsw input{accent-color:var(--berinjela)}
 
+/* ===== Botão Limpar dados ===== */
+.tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px}
+button.clr{min-height:34px;margin-top:8px;padding:4px 14px;font-size:14px;background:transparent;color:var(--tomate);border:1.5px solid var(--tomate)}
+button.clr.arm{background:var(--tomate);color:var(--cartao)}
+
 /* ===== Abas ===== */
 .hwrap{grid-template-columns:minmax(0,1fr)}
 header.top{padding-bottom:24px}
@@ -205,7 +210,7 @@ header.top{padding-bottom:24px}
  </div></div></header>
 <div class="bar"><div class="barin">
   <div class="chips" id="chips"></div>
-  <label class="hsw"><input type="checkbox" id="showhint" checked> Mostrar como perguntar ao responsável</label>
+  <div class="tools"><label class="hsw"><input type="checkbox" id="showhint" checked> Mostrar como perguntar ao responsável</label><button type="button" class="clr" id="limpar2">Limpar dados</button></div>
   <nav class="nav">
     <a href="#s-id">Identificação</a><a href="#s-antro">Antropometria</a><a href="#s-alim">Aleitamento</a><a href="#s-cons">Consumo</a><a href="#s-comp">Comportamento</a><a href="#s-sint">Sintomas</a><a href="#s-nec">Necessidades</a><a href="#s-ori">Orientações</a><a href="#s-res">Resumo</a><a href="#s-ref">Fontes</a>
   </nav>
@@ -1190,6 +1195,11 @@ $('copiar').addEventListener('click',async()=>{try{await navigator.clipboard.wri
 let armed=false;
 $('limpar').addEventListener('click',()=>{if(!armed){armed=true;$('limpar').textContent='Toque de novo para apagar tudo';setTimeout(()=>{armed=false;$('limpar').textContent='Limpar tudo'},4000);return}
  try{localStorage.removeItem(KEY)}catch(e){}$('f').reset();OV={};for(const k in lastAuto)lastAuto[k]=null;armed=false;$('limpar').textContent='Limpar tudo';$('msg').textContent='Formulário limpo.';$('data').value=today();resumo()});
+// ===== Botão Limpar dados (barra fixa) =====
+{const b=$('limpar2');let a=false,tm;
+ b.addEventListener('click',()=>{clearTimeout(tm);
+  if(!a){a=true;b.textContent='Toque de novo para apagar tudo';b.classList.add('arm');tm=setTimeout(()=>{a=false;b.textContent='Limpar dados';b.classList.remove('arm')},4000);return}
+  a=false;b.classList.remove('arm');armed=true;$('limpar').click();showTab(SECS[0].id);b.textContent='Dados apagados';tm=setTimeout(()=>{b.textContent='Limpar dados'},2500)})}
 resumo();
 }
 </script>
