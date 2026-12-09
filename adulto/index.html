@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Anamnese Nutricional do Adulto</title>
-<link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#3D1E3B">
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#F6BE5D">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Anamnese Adulto">
+<meta name="apple-mobile-web-app-title" content="Anamnese">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="icon" href="../icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700;800&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -198,21 +198,35 @@ header.top{padding-bottom:24px}
 .pager{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin-top:28px;padding-top:18px;border-top:1px solid var(--linha)}
 .pager button:only-child{margin-left:auto}
 .step{font-size:13px;color:var(--tinta-suave);margin:0 0 6px;font-weight:600}
+/* ===== Temas por ficha ===== */
+body{--tema:var(--berinjela);--tema-ink:var(--cartao);--tema-kw:var(--mostarda)}
+body.t-crianca{--tema:var(--coral);--tema-ink:var(--berinjela);--tema-kw:var(--berinjela)}
+body.t-adulto{--tema:var(--mostarda);--tema-ink:var(--berinjela);--tema-kw:var(--berinjela)}
+header.top{background:var(--tema);color:var(--tema-ink)}
+header.top .kw{color:var(--tema-kw)}
+body.t-crianca header.top .kw,body.t-adulto header.top .kw{background:var(--cartao);border-radius:10px;padding:0 .22em}
+header.top .hmeta span{border-color:var(--tema-kw);color:var(--tema-ink)}
+.nav a.on,.side a.on{background:var(--tema);color:var(--tema-ink);border-color:var(--tema)}
+.side a.on svg{color:var(--tema-kw)}
+h2 .ic{background:var(--tema);color:var(--tema-ink)}
+.prog i{background:var(--tema)}
+a.home{display:inline-flex;align-items:center;gap:6px;min-height:34px;margin-top:8px;padding:4px 14px;border-radius:99px;background:var(--tema);color:var(--tema-ink);font-weight:700;font-size:14px;text-decoration:none}
+.tools .grow{flex:1}
+@media(max-width:600px){.tools{row-gap:0}.tools .hsw{order:3;flex-basis:100%;margin-top:4px}}
 .apps{margin:14px 0 0;font-size:14px;opacity:.9}.apps a{color:var(--mostarda);font-weight:700}
 </style>
 </head>
-<body>
+<body class="t-adulto">
 <header class="top"><div class="hwrap"><div>
   <h1>Anamnese nutricional <span class="kw">do adulto</span></h1>
   <p class="lead">De 20 a 59 anos. IMC, cintura, risco de diabetes, MUST, GLIM e necessidades se calculam sozinhos, e o resumo sai pronto para o prontuário.</p>
   <div class="hmeta"><span>OMS</span><span>MUST</span><span>GLIM</span><span>FINDRISC</span><span>DRI</span><span>TACO</span><span>Guia Alimentar</span></div>
-   <p class="apps">Outras fichas: <a href="../">Idoso</a> · <a href="../crianca/">Criança</a></p>
- </div></div></header>
+  </div></div></header>
 <div class="bar"><div class="barin">
   <div class="chips" id="chips"></div>
-  <div class="tools"><label class="hsw"><input type="checkbox" id="showhint" checked> Mostrar como perguntar ao paciente</label><button type="button" class="clr" id="limpar2">Limpar dados</button></div>
+  <div class="tools"><a class="home" href="../" aria-label="Voltar à tela inicial e trocar de ficha">← Início · Adulto</a><label class="hsw"><input type="checkbox" id="showhint" checked> Mostrar como perguntar ao paciente</label><span class="grow"></span><button type="button" class="clr" id="limpar2">Limpar dados</button></div>
   <nav class="nav">
-    <a href="#s-id">Identificação</a><a href="#s-antro">Antropometria</a><a href="#s-trig">Triagem e GLIM</a><a href="#s-met">Saúde metabólica</a><a href="#s-cons">Consumo</a><a href="#s-estilo">Estilo de vida</a><a href="#s-sint">Sintomas</a><a href="#s-nec">Necessidades</a><a href="#s-ori">Orientações</a><a href="#s-res">Resumo</a><a href="#s-ref">Fontes</a>
+    <a href="#s-id">Identificação</a><a href="#s-doe">Doenças</a><a href="#s-med">Medicamentos</a><a href="#s-exa">Exames</a><a href="#s-antro">Antropometria</a><a href="#s-trig">Triagem</a><a href="#s-cons">Consumo</a><a href="#s-estilo">Estilo de vida</a><a href="#s-sint">Sintomas</a><a href="#s-nec">Necessidades</a><a href="#s-ori">Orientações</a><a href="#s-res">Resumo</a><a href="#s-ref">Fontes</a>
   </nav>
 </div><div class="prog"><i id="progbar"></i></div></div>
 <main>
@@ -232,14 +246,37 @@ header.top{padding-bottom:24px}
   <div id="r-id"></div>
   <div class="q"><p>Objetivo principal</p><div class="opts" data-rg="obj" data-o="perda|Perder peso;ganho|Ganhar peso ou massa muscular;saude|Controlar uma doença;habitos|Melhorar a alimentação;esporte|Desempenho esportivo"></div></div>
   <label class="f mt">Motivo da consulta e queixa principal<textarea id="queixa"></textarea></label>
-  <h3>Diagnósticos e comorbidades</h3>
-  <p class="note">Marque as doenças crônicas. Para cada uma aparecem a pré-avaliação, com os dados já preenchidos, e as sugestões nutricionais.</p>
-  <div class="opts" data-cb="dc" data-o="hta|Hipertensão;dm|Diabetes;predm|Pré-diabetes;dlp|Dislipidemia;obes|Obesidade;dcv|Doença cardiovascular;drc|Doença renal crônica;esteatose|Esteatose hepática;cancer|Câncer;dpoc|DPOC ou asma;osteo|Osteoporose;hipot|Hipotireoidismo;gota|Gota;mental|Depressão ou ansiedade"></div>
-  <label class="f mt">Outros diagnósticos e detalhes<small>Tempo de diagnóstico, controle, complicações</small><textarea id="doencas"></textarea></label>
-  <div id="dcnt"></div>
-  <label class="f mt">Medicamentos em uso<small>Atenção a interações com nutrientes e efeitos no apetite, peso e intestino</small><textarea id="meds"></textarea></label>
   <div class="q"><p>Histórico familiar</p><div class="opts" data-cb="fam" data-o="obes|Obesidade;dm|Diabetes;dcv|Infarto ou AVC precoce;has|Hipertensão;dlp|Colesterol alto;ca|Câncer"></div></div>
   <label class="f mt">Histórico de peso e dietas<small>Maior e menor peso adulto, dietas já feitas, efeito sanfona</small><textarea id="histpeso"></textarea></label>
+</section>
+
+<section id="s-doe">
+  <h2>Doenças</h2>
+  <p class="sub">Marque as doenças diagnosticadas. Para cada uma aparecem a pré-avaliação, com os dados já preenchidos, e as sugestões nutricionais.</p>
+  <div class="opts" data-cb="dc" data-o="hta|Hipertensão;dm|Diabetes;predm|Pré-diabetes;dlp|Dislipidemia;obes|Obesidade;dcv|Doença cardiovascular;drc|Doença renal crônica;esteatose|Esteatose hepática;cancer|Câncer;dpoc|DPOC ou asma;osteo|Osteoporose;hipot|Hipotireoidismo;gota|Gota;mental|Depressão ou ansiedade"></div>
+  <label class="f mt">Outros diagnósticos e detalhes<small>Tempo de diagnóstico, controle, complicações, internações</small><textarea id="doencas"></textarea></label>
+  <div id="dcnt"></div>
+</section>
+
+<section id="s-med">
+  <h2>Medicamentos</h2>
+  <p class="sub" id="mdNote"></p>
+  <div class="opts" id="mdSug"></div>
+  <details class="all"><summary>Ver todos os medicamentos</summary><div class="opts" id="mdAll"></div></details>
+  <label class="f mt">Outros medicamentos, doses e horários<textarea id="meds"></textarea></label>
+  <h3>Interações com a alimentação</h3>
+  <div id="mdInt"></div>
+</section>
+
+<section id="s-exa">
+  <h2>Exames</h2>
+  <p class="sub">Exames recentes e pressão arterial. Os valores aparecem classificados e entram na pré-avaliação das doenças.</p>
+  <h3>Exames úteis para acompanhar</h3>
+  <div id="exSug"></div>
+  <div class="grid mt"><label class="f">Data dos exames<input type="date" id="exdata"></label></div>
+  <div id="exGrid"></div>
+  <label class="f mt">Outros exames<small>Hemograma completo, INR, PTH, albuminúria, cálcio, magnésio...</small><textarea id="exames"></textarea></label>
+  <div id="r-ex"></div>
 </section>
 
 <section id="s-antro">
@@ -263,8 +300,8 @@ header.top{padding-bottom:24px}
 </section>
 
 <section id="s-trig">
-  <h2>Triagem e diagnóstico de desnutrição</h2>
-  <p class="sub">MUST para triagem de risco e GLIM para o diagnóstico. Itens marcados como automático usam os dados já preenchidos; você pode trocar a resposta.</p>
+  <h2>Triagem e risco</h2>
+  <p class="sub">MUST para triagem de risco, GLIM para o diagnóstico de desnutrição e FINDRISC para o risco de diabetes. Itens marcados como automático usam os dados já preenchidos; você pode trocar a resposta.</p>
   <h3>MUST (Malnutrition Universal Screening Tool)</h3>
   <div id="must"></div>
   <div id="r-must"></div>
@@ -274,24 +311,7 @@ header.top{padding-bottom:24px}
   <div class="opts" data-cb="et" data-o="ing|Ingestão ≤50% da necessidade por mais de 1 semana, ou qualquer redução por mais de 2 semanas;abs|Condição gastrointestinal crônica que afeta absorção ou assimilação;infa|Inflamação: doença aguda ou lesão;infc|Inflamação: doença crônica"></div>
   <div class="q"><p>Massa muscular reduzida por outro método? <small>(bioimpedância, DXA, TC). Sem marcar, usa a panturrilha</small></p><div class="opts" data-rg="mm" data-o="0|Não avaliado;1|Redução leve a moderada;2|Redução grave"></div></div>
   <div id="r-glim"></div>
-</section>
-
-<section id="s-met">
-  <h2>Saúde metabólica</h2>
-  <p class="sub">Pressão arterial, exames recentes e risco de diabetes em 10 anos (FINDRISC).</p>
-  <div class="grid">
-    <label class="f">Pressão sistólica (mmHg)<input type="text" inputmode="numeric" id="pas"></label>
-    <label class="f">Pressão diastólica (mmHg)<input type="text" inputmode="numeric" id="pad"></label>
-    <label class="f">Glicemia de jejum (mg/dL)<input type="text" inputmode="decimal" id="glic"></label>
-    <label class="f">Hemoglobina glicada (%)<input type="text" inputmode="decimal" id="hba1c"></label>
-    <label class="f">Colesterol total (mg/dL)<input type="text" inputmode="decimal" id="ct"></label>
-    <label class="f">LDL (mg/dL)<input type="text" inputmode="decimal" id="ldl"></label>
-    <label class="f">HDL (mg/dL)<input type="text" inputmode="decimal" id="hdl"></label>
-    <label class="f">Triglicerídeos (mg/dL)<input type="text" inputmode="decimal" id="tg"></label>
-  </div>
-  <label class="f mt">Outros exames<small>Hemograma, ferritina, B12, vitamina D, TSH, creatinina, TGO/TGP, ácido úrico...</small><textarea id="exames"></textarea></label>
-  <div id="r-met"></div>
-  <h3>FINDRISC</h3>
+  <h3>Risco de diabetes em 10 anos (FINDRISC)</h3>
   <div id="find"></div>
   <div id="r-find"></div>
 </section>
@@ -558,19 +578,7 @@ function calc(){
  $('glimF').innerHTML=`<div class="res">Fenotípicos encontrados: <b>${fen.length?fen.join('; '):'nenhum'}</b><br><span class="note">Perda de peso não intencional &gt;5% em 6 meses ou &gt;10% além de 6 meses; IMC &lt;20 (antes dos 70 anos); massa muscular reduzida.${age==null?' Informe a idade para avaliar o IMC.':''}</span></div>`;
  box('r-glim',[dx?['w',`<b>Desnutrição ${grave?'grave (estágio 2)':'moderada (estágio 1)'}</b> pelos critérios GLIM. Etiologia: ${etio.join(', ')}.`]:fen.length?['m','Há critério fenotípico; marque o etiológico, se houver, para fechar o diagnóstico GLIM.']:['k','Sem critério fenotípico GLIM com os dados atuais.']]);
 
- // metabólico
- const pas=num('pas'),pad=num('pad'),gl=num('glic'),a1c=num('hba1c');
- let pa=null;
- if(pas!=null&&pad!=null){const cS=pas>=180?5:pas>=160?4:pas>=140?3:pas>=130?2:pas>=120?1:0, cD=pad>=110?5:pad>=100?4:pad>=90?3:pad>=85?2:pad>=80?1:0, c=Math.max(cS,cD);
-  pa=[['PA ótima','k'],['PA normal','k'],['Pré-hipertensão','m'],['Hipertensão estágio 1','w'],['Hipertensão estágio 2','w'],['Hipertensão estágio 3','w']][c]}
- const cgl=gl==null?null:gl>=126?['faixa de diabetes (confirmar com segundo exame)','w']:gl>=100?['pré-diabetes','m']:['normal','k'];
- const ca1=a1c==null?null:a1c>=6.5?['faixa de diabetes (confirmar)','w']:a1c>=5.7?['pré-diabetes','m']:['normal','k'];
- R.met={pas,pad,pa,gl,cgl,a1c,ca1};
- const lip=['ct','ldl','hdl','tg'].map(k=>num(k)!=null?`${{ct:'CT',ldl:'LDL',hdl:'HDL',tg:'TG'}[k]} ${fmt(num(k),0)}`:'').filter(Boolean);
- box('r-met',[pa&&[pa[1],`Pressão <b>${pas}/${pad} mmHg</b>: ${pa[0]} <span class="note">(uma medida isolada não fecha diagnóstico)</span>`],
-  cgl&&[cgl[1],`Glicemia de jejum <b>${fmt(gl,0)} mg/dL</b>: ${cgl[0]} (SBD)`],
-  ca1&&[ca1[1],`Hemoglobina glicada <b>${fmt(a1c)}%</b>: ${ca1[0]} (SBD)`],
-  lip.length&&['',`Lipídios: <b>${lip.join(' · ')}</b> mg/dL. <span class="note">Metas de LDL e não-HDL dependem do risco cardiovascular.</span>`]]);
+ exCalc();
 
  // FINDRISC automáticos
  setAuto('fr1',age==null?null:age<45?'0':age<55?'2':age<65?'3':'4','pela idade');
@@ -616,6 +624,7 @@ function calc(){
  $('need').innerHTML=pc2?`<div>Energia<b>${meta!=null?fmt(meta,0)+' kcal/dia':'—'}</b><span class="note">${gTxt}${get!=null&&aj?`; gasto ${fmt(get,0)} kcal ${aj>0?'+':'−'} ${Math.abs(aj)} kcal`:''}${meta!=null&&meta<minK?`. Abaixo de ${minK} kcal: difícil cobrir micronutrientes sem acompanhamento próximo`:''}</span></div>
   <div>Proteína<b>${fmt(pc2*pt,0)} g/dia</b><span class="note">${fmt(pt)} g/kg, peso ${pTxt}${imc!=null&&imc>=30&&pm==='atual'?'. Com IMC ≥30, considere o peso ajustado':''}</span></div>
   <div>Líquidos<b>${fmt(pc2*35/1000)} L/dia</b><span class="note">35 ml/kg do peso ${pTxt}${efsa?`. Referência EFSA de água total: ${fmt(efsa/1000)} L`:''}${ml!=null?`. Bebe hoje cerca de ${fmt(ml/1000)} L de água`:''}</span></div>`:'<div>Informe o peso para calcular.</div>';
+ mdUpdate();
  recCalc();
  chips();
 }
@@ -648,7 +657,6 @@ function resumo(){
  const ob=document.querySelector('input[name=obj]:checked');if(ob)L.push('Objetivo: '+ob.parentNode.textContent.toLowerCase());
  if(t('queixa'))L.push('Motivo: '+t('queixa'));
  {const dcl=lab('[id^=dc_]');if(dcl.length||t('doencas'))L.push('Comorbidades: '+[dcl.join(', '),t('doencas')].filter(Boolean).join('. '))}
- if(t('meds'))L.push('Medicamentos: '+t('meds'));
  const fam=lab('[id^=fam_]');if(fam.length)L.push('Histórico familiar: '+fam.join(', '));
  if(t('histpeso'))L.push('Histórico de peso: '+t('histpeso'));
  L.push('','ANTROPOMETRIA');
@@ -671,12 +679,8 @@ function resumo(){
  L.push('','TRIAGEM E DIAGNÓSTICO');
  if(R.must.mA)L.push(`- MUST ${R.must.ms}${R.must.mA<3?' (incompleto)':', '+R.must.mc[0].toLowerCase()}`);
  L.push(R.glim.dx?`- GLIM: desnutrição ${R.glim.grave?'grave':'moderada'} (fenotípico: ${R.glim.fen.join('; ')}; etiológico: ${R.glim.etio.join(', ')})`:`- GLIM: sem diagnóstico de desnutrição${R.glim.fen.length?' (fenotípico presente: '+R.glim.fen.join('; ')+')':''}`);
- const mt=R.met, ml=[];
- if(mt.pa)ml.push(`PA ${mt.pas}/${mt.pad} mmHg (${mt.pa[0].toLowerCase()})`);
- if(mt.gl!=null)ml.push(`glicemia ${fmt(mt.gl,0)} mg/dL (${mt.cgl[0]})`);
- if(mt.a1c!=null)ml.push(`HbA1c ${fmt(mt.a1c)}% (${mt.ca1[0]})`);
- ['ct','ldl','hdl','tg'].forEach(k=>{if(num(k)!=null)ml.push(`${k.toUpperCase()} ${fmt(num(k),0)}`)});
- if(ml.length||t('exames')||R.find.fA){L.push('','SAÚDE METABÓLICA');if(ml.length)L.push('- '+ml.join('; '));if(t('exames'))L.push('- '+t('exames'));if(R.find.fA)L.push(`- FINDRISC ${R.find.fs}${R.find.fA<8?' (incompleto)':', '+R.find.fc[0].toLowerCase()}`)}
+ if(R.find.fA)L.push(`- FINDRISC ${R.find.fs}${R.find.fA<8?' (incompleto)':', '+R.find.fc[0].toLowerCase()}`);
+ mdResumo(L,t);exResumo(L,t);
  L.push('','CONSUMO ALIMENTAR');
  const c=[];
  if(t('apetite'))c.push('apetite '+t('apetite').toLowerCase());
@@ -709,7 +713,7 @@ function resumo(){
  $('resumo').value=L2.join('\n');
 }
 
-const ICONS={'s-ori':'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/>','s-id':'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>','s-antro':'<rect x="2" y="7" width="20" height="10" rx="2"/><path d="M6 7v4M10 7v3M14 7v4M18 7v3"/>','s-trig':'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 3h6v3H9zM9 13l2 2 4-4"/>','s-met':'<path d="M3 12h4l3-8 4 16 3-8h4"/>','s-cons':'<path d="M5 3v7a3 3 0 0 0 6 0V3M8 3v18M16 21V3c2.5 1 4 4 4 8h-4"/>','s-estilo':'<circle cx="13" cy="4" r="2"/><path d="M7 21l3-6 3 2v4M10 15l1-5 4 3 3-1M8 10l3-1"/>','s-sint':'<path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/>','s-nec':'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>','s-res':'<path d="M6 3h8l4 4v14H6z"/><path d="M9 12h6M9 16h6"/>','s-ref':'<path d="M4 5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/>'};
+const ICONS={'s-doe':'<path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z"/><path d="M9 12h6M12 9v6"/>','s-med':'<rect x="3" y="9" width="18" height="7" rx="3.5"/><path d="M12 9v7"/>','s-exa':'<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/><path d="M7.5 15h9"/>','s-ori':'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/>','s-id':'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>','s-antro':'<rect x="2" y="7" width="20" height="10" rx="2"/><path d="M6 7v4M10 7v3M14 7v4M18 7v3"/>','s-trig':'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 3h6v3H9zM9 13l2 2 4-4"/>','s-cons':'<path d="M5 3v7a3 3 0 0 0 6 0V3M8 3v18M16 21V3c2.5 1 4 4 4 8h-4"/>','s-estilo':'<circle cx="13" cy="4" r="2"/><path d="M7 21l3-6 3 2v4M10 15l1-5 4 3 3-1M8 10l3-1"/>','s-sint':'<path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/>','s-nec':'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>','s-res':'<path d="M6 3h8l4 4v14H6z"/><path d="M9 12h6M9 16h6"/>','s-ref':'<path d="M4 5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/>'};
 const svgI=k=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]}</svg>`;
 for(const k in ICONS){const h=document.querySelector('#'+k+' h2');if(h)h.insertAdjacentHTML('afterbegin',`<span class="ic">${svgI(k)}</span>`)}
 $('side').innerHTML=[...document.querySelectorAll('.nav a')].map(a=>{const k=a.getAttribute('href').slice(1);return `<a href="#${k}">${svgI(k)}${a.textContent}</a>`}).join('')+'<p class="pc" id="pc"></p>';
@@ -1044,7 +1048,6 @@ const DCX={
   ['Tomar a levodopa cerca de 30 minutos antes das refeições; se houver flutuação do efeito, avaliar com a equipe a distribuição da proteína ao longo do dia, sem cortá-la.','Fibras e água para o intestino.','Adaptar a consistência e os utensílios conforme a fonoaudiologia e a terapia ocupacional.','Acompanhar o peso.']]
 };
 const DCIDOSO={obes:'No idoso, a prioridade é preservar músculo: perder peso só com proteína adequada e exercício (ESPEN).',dm:'No idoso frágil, metas menos rígidas e sem restrições que levem à perda de peso.'};
-for(const k of DCKEYS)TOP['dc_'+k]=[DCX[k][0],(DCAPP==='idoso'&&DCIDOSO[k]?[DCIDOSO[k]]:[]).concat(DCX[k][2])];
 const gnum=id=>{const e=document.getElementById(id);if(!e)return null;const x=parseFloat((e.value||'').replace(',','.'));return isFinite(x)?x:null};
 function dcDin(k){
  const T=RC&&RC.n?RC.t:null, P=R.peso, d=[], e=T?(T.kcal||1):1, M=R.met||{};
@@ -1057,25 +1060,163 @@ function dcDin(k){
  const ing=()=>{if(T&&R.nec&&R.nec.kcal){const p=T.kcal/R.nec.kcal*100;d.push([p<75?'w':p<90?'m':'k',`Recordatório: ${fmt(T.kcal,0)} kcal, ${fmt(p,0)}% da meta`])}if(T&&P)d.push([T.ptn/P<1?'m':'k',`Proteína no recordatório: ${fmt(T.ptn/P,2)} g/kg`])};
  const alc=()=>{const a=gnum('alc');if(a!=null)d.push([a>0?'m':'k',`Álcool: ${fmt(a,0)} doses por semana`]);else if(document.getElementById('soc_alcool')&&ck('soc_alcool'))d.push(['m','Consumo de álcool marcado no contexto'])};
  if(k==='hta'){pa();na();imc();alc()}
- else if(k==='dm'||k==='predm'){gli();if(T){const c=T.cho*4/e;d.push([c>.6?'m':'k',`Carboidrato no recordatório: ${fmt(c*100,0)}% das calorias; fibra ${fmt(T.fib,0)} g`]);const miss=RC.meals.filter(m=>['r1','r3','r5'].includes(m.mid)&&!m.has).map(m=>m.ml.toLowerCase());if(miss.length)d.push(['m','Refeição principal sem registro: '+miss.join(', ')])}imc();cint()}
+ else if(k==='dm'||k==='predm'){gli();if(ck('md_metformina')){const b=gnum('b12');d.push([b==null?'m':b<200?'w':b<300?'m':'k',b==null?'Usa metformina: pedir vitamina B12':`Vitamina B12 ${fmt(b,0)} pg/mL (usa metformina)`])}if(T){const c=T.cho*4/e;d.push([c>.6?'m':'k',`Carboidrato no recordatório: ${fmt(c*100,0)}% das calorias; fibra ${fmt(T.fib,0)} g`]);const miss=RC.meals.filter(m=>['r1','r3','r5'].includes(m.mid)&&!m.has).map(m=>m.ml.toLowerCase());if(miss.length)d.push(['m','Refeição principal sem registro: '+miss.join(', ')])}imc();cint()}
  else if(k==='dlp'){const l=['ct','ldl','hdl','tg'].map(x=>gnum(x)!=null?`${x==='ct'?'CT':x.toUpperCase()} ${fmt(gnum(x),0)}`:'').filter(Boolean);if(l.length)d.push([(gnum('tg')??0)>=150||(gnum('ldl')??0)>=130?'m':'',`Lipídios: ${l.join(' · ')} mg/dL`]);if(T)d.push([T.lip*9/e>.35?'m':'k',`Gordura no recordatório: ${fmt(T.lip*9/e*100,0)}% das calorias; fibra ${fmt(T.fib,0)} g`]);cint()}
  else if(k==='obes'){imc();cint();if(T&&R.nec&&R.nec.kcal)d.push(['',`Recordatório: ${fmt(T.kcal,0)} kcal (meta ${fmt(R.nec.kcal,0)} kcal)`])}
  else if(k==='dcv'){pa();na();if(T)d.push([T.lip*9/e>.35?'m':'k',`Gordura: ${fmt(T.lip*9/e*100,0)}% das calorias`]);imc()}
- else if(k==='drc'){if(T&&P)d.push(['',`Proteína no recordatório: ${fmt(T.ptn,0)} g, ${fmt(T.ptn/P,2)} g/kg`]);na();pa();if(rv('edema')==='1')d.push(['m','Edema presente'])}
+ else if(k==='drc'){if(T&&P)d.push(['',`Proteína no recordatório: ${fmt(T.ptn,0)} g, ${fmt(T.ptn/P,2)} g/kg`]);na();pa();if(M.egfr!=null)d.push([M.cegfr[1],`TFG estimada ${fmt(M.egfr,0)}: ${M.cegfr[0]}`]);const kk=gnum('pot');if(kk!=null)d.push([kk>5?'w':kk<3.5?'m':'k',`Potássio ${fmt(kk)} mEq/L`]);const fo=gnum('fosf');if(fo!=null)d.push([fo>4.5?'m':'k',`Fósforo ${fmt(fo)} mg/dL`]);if(rv('edema')==='1')d.push(['m','Edema presente'])}
  else if(k==='dpoc'||k==='cancer'){perda();imc();ing();if(R.glim&&R.glim.dx)d.push(['w',`GLIM: desnutrição ${R.glim.grave?'grave':'moderada'}`])}
- else if(k==='osteo'){if(T){const m=RC.meta&&RC.meta.ca||1000;d.push([T.ca<m*.8?'m':'k',`Cálcio no recordatório: ${fmt(T.ca,0)} mg (meta ${m} mg)`])}imc();alc()}
+ else if(k==='osteo'){const vd=gnum('vitd');if(vd!=null)d.push([vd<20?'w':vd<30?'m':'k',`Vitamina D ${fmt(vd,0)} ng/mL`]);if(T){const m=RC.meta&&RC.meta.ca||1000;d.push([T.ca<m*.8?'m':'k',`Cálcio no recordatório: ${fmt(T.ca,0)} mg (meta ${m} mg)`])}imc();alc()}
  else if(k==='esteatose'){imc();cint();alc();gli()}
- else if(k==='gota'){alc();imc()}
+ else if(k==='hipot'){const ts=gnum('tsh');if(ts!=null)d.push(['',`TSH ${fmt(ts,2)} mUI/L`]);if(ck('md_levotiroxina'))d.push(['','Usa levotiroxina: confira horário e intervalo de cálcio, ferro e café'])}
+ else if(k==='gota'){const ua=gnum('acur');if(ua!=null)d.push([ua>(rv('sexo')==='M'?7:6)?'m':'k',`Ácido úrico ${fmt(ua)} mg/dL`]);alc();imc()}
  else if(k==='mental'){const ap=document.getElementById('apetite');if(ap&&ap.value)d.push([ap.value==='Preservado'?'k':'m','Apetite '+ap.value.toLowerCase()]);perda()}
  else if(k==='demencia'||k==='parkinson'){perda();if(R.mna&&R.mna.a1)d.push([R.mna.a1<6?'':R.mna.c1[1],`MNA triagem: ${fmt(R.mna.s1,0)}/14`]);if(k==='parkinson'&&ck('gi_const'))d.push(['m','Constipação marcada nos sintomas'])}
  return d.filter(Boolean)}
+const DCDUP={hta:['sodio'],dm:['diabetes'],predm:['diabetes'],drc:['renal'],dlp:['dislipidemia','gorduras'],osteo:['calcio'],obes:['peso','emagrecimento']};
+for(const k of DCKEYS)TOP['dc_'+k]=[DCX[k][0],(typeof DCIDOSO!=='undefined'&&DCAPP==='idoso'&&DCIDOSO[k]?[DCIDOSO[k]]:[]).concat(DCX[k][2])];
 function dcHook(S){
  const sel=DCKEYS.filter(k=>ck('dc_'+k));
  sel.forEach(k=>S.add('dc_'+k));
- const dup={hta:['sodio'],dm:['diabetes'],predm:['diabetes'],drc:['renal'],dlp:['dislipidemia','gorduras'],osteo:['calcio'],obes:['peso','emagrecimento']};
- sel.forEach(k=>(dup[k]||[]).forEach(g=>S.delete(g)));
+ sel.forEach(k=>(DCDUP[k]||[]).forEach(g=>S.delete(g)));
  $('dcnt').innerHTML=sel.length?`<div class="tops">${sel.map(k=>{const [ti,pre]=DCX[k], din=dcDin(k), sug=TOP['dc_'+k][1];
   return `<article class="top dcard"><h4>${ti}</h4><p class="dsub">Pré-avaliação</p>${din.length?`<ul class="dl">${din.map(([c,t])=>`<li class="${c}">${t}</li>`).join('')}</ul>`:''}<ul>${pre.map(x=>`<li>${x}</li>`).join('')}</ul><p class="dsub">Sugestões nutricionais</p><ul>${sug.map(x=>`<li>${x}</li>`).join('')}</ul><button type="button" class="sec addc" data-t="dc_${k}">Adicionar à conduta</button></article>`}).join('')}</div>`:'';
+}
+// ===== Medicamentos e interações com a alimentação =====
+// [id, nome, classe, doenças que sugerem, interações/orientações, resumo curto]
+const MEDS=[
+ ['losartana','Losartana (ou outra “sartana”)','Anti-hipertensivo (BRA)',['hta','dcv','drc','dm'],['Pode elevar o potássio: evitar sal light (cloreto de potássio) e suplementos de potássio sem orientação, principalmente com doença renal.','Pode ser tomada com ou sem alimento, sempre no mesmo horário.'],'cuidado com sal light e potássio em excesso'],
+ ['enalapril','Enalapril','Anti-hipertensivo (IECA)',['hta','dcv','drc','dm'],['Pode elevar o potássio: evitar sal light e suplementos de potássio sem orientação.','Tosse seca é efeito comum; pode alterar o paladar.'],'cuidado com sal light e potássio em excesso'],
+ ['captopril','Captopril','Anti-hipertensivo (IECA)',['hta','dcv'],['Tomar cerca de 1 hora antes das refeições: o alimento reduz a absorção.','Pode elevar o potássio e alterar o paladar (gosto metálico).'],'1 hora antes das refeições; cuidado com potássio'],
+ ['hctz','Hidroclorotiazida ou clortalidona','Diurético tiazídico',['hta'],['Aumenta a perda de potássio e magnésio: frutas, verduras e leguminosas ajudam a repor.','Pode elevar glicemia e ácido úrico.','Risco de desidratação: manter a ingestão de água, principalmente no calor e no idoso.'],'repor potássio com frutas e verduras; hidratação'],
+ ['furosemida','Furosemida','Diurético de alça',['hta','dcv','drc'],['Perda de potássio, magnésio e cálcio pela urina.','Risco de desidratação e tontura, principalmente no idoso.','Tomar pela manhã para não acordar à noite para urinar.'],'perda de potássio; vigiar hidratação'],
+ ['espironolactona','Espironolactona','Diurético poupador de potássio',['hta','dcv'],['Retém potássio: evitar sal light, suplementos de potássio e excesso de alimentos muito ricos em potássio se o exame estiver alto.','Tomar com alimento melhora a absorção.'],'evitar sal light; acompanhar potássio'],
+ ['anlodipino','Anlodipino','Anti-hipertensivo (bloqueador de canal de cálcio)',['hta','dcv'],['Evitar suco de toranja (grapefruit), que aumenta o efeito do remédio.','Inchaço nos tornozelos é efeito comum e não melhora com restrição de líquidos.'],'evitar suco de toranja'],
+ ['betabloq','Atenolol, propranolol ou carvedilol','Betabloqueador',['hta','dcv'],['Pode mascarar sinais de hipoglicemia (tremor, taquicardia) em quem usa insulina ou sulfonilureia.','Carvedilol deve ser tomado com alimento; propranolol, sempre do mesmo jeito em relação às refeições.','Atenolol: evitar tomar junto com suco de laranja, que reduz a absorção.'],'atenção à hipoglicemia mascarada; horário constante'],
+ ['metformina','Metformina','Antidiabético (biguanida)',['dm','predm','esteatose'],['Tomar com ou logo após as refeições para reduzir náusea, gases e diarreia.','Uso prolongado reduz a vitamina B12: dosar periodicamente.','Evitar excesso de álcool.','Pode reduzir o apetite.'],'com as refeições; checar vitamina B12'],
+ ['sulfonil','Glibenclamida ou gliclazida','Antidiabético (sulfonilureia)',['dm'],['Risco de hipoglicemia: não pular nem atrasar refeições depois de tomar.','Álcool aumenta o risco de hipoglicemia.','Pode favorecer ganho de peso.'],'não pular refeições; risco de hipoglicemia'],
+ ['insulina','Insulina','Antidiabético',['dm'],['Horários regulares de refeição; pular ou atrasar refeições causa hipoglicemia.','A contagem de carboidratos ajuda a ajustar as doses rápidas.','Álcool sem comer aumenta o risco de hipoglicemia.','Ter sempre um carboidrato rápido à mão.'],'horários regulares; carboidrato rápido à mão'],
+ ['isglt2','Dapagliflozina ou empagliflozina','Antidiabético (iSGLT2)',['dm','dcv','drc'],['Aumenta a perda de água e glicose pela urina: manter boa hidratação.','Evitar dietas muito pobres em carboidrato e jejum prolongado (risco de cetoacidose).','Higiene íntima: maior risco de infecção urinária e genital.'],'boa hidratação; evitar dieta muito restrita em carboidrato'],
+ ['idpp4','Sitagliptina, vildagliptina ou linagliptina','Antidiabético (iDPP-4)',['dm'],['Pode ser tomado com ou sem alimento.','Sozinho, tem baixo risco de hipoglicemia.'],'sem interação alimentar importante'],
+ ['glp1','Semaglutida, liraglutida ou tirzepatida','Agonista de GLP-1',['dm','obes','predm','esteatose'],['Reduz o apetite e esvazia o estômago mais devagar: refeições menores e parar ao sentir saciedade.','Evitar refeições muito gordurosas, que pioram a náusea.','Garantir proteína em todas as refeições e exercício de força para preservar músculo.','Manter hidratação e fibras: constipação é comum.'],'refeições menores; proteína e hidratação'],
+ ['orlistate','Orlistate','Antiobesidade',['obes'],['Reduz a absorção da gordura: refeições gordurosas causam fezes oleosas e urgência.','Pode reduzir as vitaminas A, D, E e K: polivitamínico, se prescrito, 2 horas antes ou depois.'],'pouca gordura por refeição; vitaminas lipossolúveis'],
+ ['sinvastatina','Sinvastatina','Hipolipemiante (estatina)',['dlp','dcv'],['Evitar suco de toranja (grapefruit) em quantidade.','Costuma ser tomada à noite.','Dor muscular sem explicação deve ser comunicada ao médico.','Evitar excesso de álcool.'],'evitar suco de toranja; à noite'],
+ ['atorva','Atorvastatina ou rosuvastatina','Hipolipemiante (estatina)',['dlp','dcv','dm'],['Pode ser tomada em qualquer horário, com ou sem alimento.','Atorvastatina: evitar suco de toranja em quantidade.','A alimentação continua essencial: o remédio não substitui a dieta.'],'sem horário fixo; dieta continua essencial'],
+ ['fibrato','Ciprofibrato ou fenofibrato','Hipolipemiante (fibrato)',['dlp'],['Tomar com uma refeição.','Reduzir açúcar e álcool potencializa a queda dos triglicerídeos.'],'com refeição; cortar açúcar e álcool'],
+ ['aas','AAS (ácido acetilsalicílico)','Antiagregante',['dcv'],['Tomar após uma refeição para proteger o estômago.','Álcool aumenta o risco de sangramento no estômago.'],'após a refeição; evitar álcool'],
+ ['clopidogrel','Clopidogrel','Antiagregante',['dcv'],['Pode ser tomado com ou sem alimento.','Atenção a sangramentos; não usar suplementos que aumentam sangramento (ginkgo, ômega-3 em dose alta, vitamina E) sem aval médico.'],'atenção a suplementos que aumentam sangramento'],
+ ['varfarina','Varfarina','Anticoagulante',['dcv'],['Manter constante a quantidade de vitamina K: verduras verde-escuras (couve, brócolis, espinafre) todas as semanas, sem cortar nem exagerar de repente.','Álcool, chás e suplementos (ginkgo, ginseng, alho em cápsula, chá verde, ômega-3 e vitamina E em dose alta) alteram o efeito.','Mudanças grandes na alimentação ou perda de apetite exigem controle do INR.'],'vitamina K constante; cuidado com chás e suplementos'],
+ ['doac','Rivaroxabana, apixabana ou dabigatrana','Anticoagulante oral direto',['dcv'],['Rivaroxabana de 15 e 20 mg deve ser tomada com uma refeição.','Evitar suplementos que aumentam sangramento sem aval médico.','Não precisa controlar vitamina K.'],'rivaroxabana com refeição'],
+ ['digoxina','Digoxina','Cardiotônico',['dcv'],['Farelo de trigo e fibras em grande quantidade junto do remédio reduzem a absorção.','Potássio e magnésio baixos aumentam o risco de intoxicação.','Perda de apetite e náusea podem ser sinal de nível alto.'],'separar de farelos; manter potássio'],
+ ['quelante','Quelante de fósforo (carbonato de cálcio, sevelâmer)','Doença renal',['drc'],['Tomar junto com as refeições, para captar o fósforo do alimento.','Sem refeição, não precisa tomar.'],'junto com as refeições'],
+ ['corticoide','Prednisona ou outro corticoide oral','Corticoide',['dpoc','cancer'],['Aumenta glicemia, apetite e retenção de sódio e água: reduzir sal e açúcar.','Uso prolongado causa perda de cálcio, osso e músculo: cálcio, vitamina D e proteína adequados.','Tomar pela manhã, com alimento.'],'menos sal e açúcar; cálcio, vitamina D e proteína'],
+ ['teofilina','Teofilina ou aminofilina','Broncodilatador',['dpoc'],['Café, chá, chimarrão e energéticos aumentam os efeitos (taquicardia, insônia).','Manter o consumo de cafeína constante.'],'moderar cafeína'],
+ ['quimio','Quimioterapia ou radioterapia','Tratamento oncológico',['cancer'],['Náusea, feridas na boca e alteração de paladar: adaptar consistência, temperatura e sabores.','Não usar chás, suplementos ou produtos naturais sem aval do oncologista; alguns interagem com o tratamento.','Com imunidade baixa, cuidado extra com higiene e alimentos crus.'],'nada de chás e suplementos sem aval do oncologista'],
+ ['alendronato','Alendronato ou risedronato','Osteoporose (bisfosfonato)',['osteo'],['Tomar em jejum, com um copo cheio de água (200 ml), só água.','Ficar sentado ou em pé e esperar 30 minutos para comer ou tomar outro remédio.','Nunca junto de leite, café, suco ou suplemento de cálcio.'],'em jejum, só com água, esperar 30 min'],
+ ['levotiroxina','Levotiroxina','Hormônio da tireoide',['hipot'],['Tomar em jejum, 30 a 60 minutos antes do café da manhã, só com água.','Separar em cerca de 4 horas de cálcio, ferro e antiácidos.','Café, soja e excesso de fibras junto do remédio reduzem a absorção; manter a rotina sempre igual.'],'em jejum; separar de cálcio e ferro'],
+ ['alopurinol','Alopurinol','Gota',['gota'],['Tomar após uma refeição.','Beber bastante água ao longo do dia.'],'após refeição; bastante água'],
+ ['colchicina','Colchicina','Gota',['gota'],['Evitar suco de toranja (grapefruit).','Diarreia é efeito comum: avisar o médico.'],'evitar suco de toranja'],
+ ['isrs','Sertralina, fluoxetina, escitalopram ou paroxetina','Antidepressivo (ISRS)',['mental'],['Náusea no início: tomar com alimento ajuda.','Pode mudar apetite e peso.','No idoso, pode baixar o sódio do sangue.','Evitar álcool.'],'com alimento; evitar álcool'],
+ ['triciclico','Amitriptilina ou nortriptilina','Antidepressivo tricíclico',['mental'],['Boca seca, constipação e aumento de apetite e peso são comuns.','Evitar álcool (mais sono e risco de quedas).'],'boca seca e constipação; evitar álcool'],
+ ['benzo','Clonazepam, diazepam ou alprazolam','Ansiolítico (benzodiazepínico)',['mental','demencia'],['Não misturar com álcool.','No idoso, aumenta sonolência e risco de quedas.'],'sem álcool'],
+ ['litio','Carbonato de lítio','Estabilizador de humor',['mental'],['Manter o sal e a água constantes: dieta com pouco sal, suor intenso ou desidratação aumentam o nível de lítio.','Diuréticos e anti-inflamatórios também aumentam o nível.','Pode aumentar sede, apetite e peso.'],'sal e água constantes'],
+ ['antipsic','Quetiapina, olanzapina ou risperidona','Antipsicótico',['mental','demencia'],['Aumentam apetite, peso, glicemia e lipídios: acompanhar peso, cintura e exames.','Evitar álcool.'],'acompanhar peso, glicemia e lipídios'],
+ ['donepezila','Donepezila, rivastigmina ou galantamina','Antidemência',['demencia'],['Podem causar náusea e perda de apetite e de peso: acompanhar o peso.','Tomar com alimento reduz a náusea.'],'acompanhar peso; com alimento'],
+ ['levodopa','Levodopa com carbidopa ou benserazida','Antiparkinsoniano',['parkinson'],['A proteína da refeição compete com a absorção: tomar 30 a 60 minutos antes de comer.','Com flutuação do efeito, avaliar redistribuir a proteína para a noite, sem cortá-la.','Separar do sulfato ferroso em cerca de 2 horas.','Constipação é comum: fibras e água.'],'30 a 60 min antes das refeições'],
+ ['omeprazol','Omeprazol ou pantoprazol','Protetor gástrico (IBP)',[],['Tomar em jejum, 30 minutos antes do café da manhã.','Uso prolongado reduz vitamina B12, magnésio, cálcio e ferro: avaliar exames.'],'em jejum; uso longo reduz B12, magnésio, cálcio e ferro'],
+ ['aine','Ibuprofeno, diclofenaco ou nimesulida','Anti-inflamatório',[],['Tomar após uma refeição.','Retêm sódio e água: pioram a pressão e podem prejudicar os rins.','Evitar álcool.'],'após refeição; piora pressão e rins'],
+ ['ferro','Sulfato ferroso ou outro ferro','Suplemento de ferro',[],['Melhor absorvido longe das refeições ou com suco de fruta cítrica.','Não tomar junto de leite, café, chá, chimarrão ou cálcio.','Escurece as fezes e pode prender o intestino.'],'longe de leite, café e chá; com fruta cítrica'],
+ ['calcio','Carbonato de cálcio (suplemento)','Suplemento de cálcio',['osteo'],['Tomar junto com as refeições (carbonato).','Separar de ferro, levotiroxina e alendronato.','Pode prender o intestino.'],'com refeição; separar de ferro e levotiroxina'],
+ ['vitd','Vitamina D (colecalciferol)','Suplemento',['osteo','drc'],['Tomar junto com uma refeição que tenha gordura, para absorver melhor.'],'com refeição que tenha gordura'],
+ ['antibiot','Ciprofloxacino ou doxiciclina','Antibiótico',[],['Não tomar junto de leite, iogurte, cálcio, ferro, zinco ou antiácidos: separar 2 horas antes ou 6 horas depois.'],'separar de leite, cálcio e ferro']
+];
+const MDC=['omeprazol','aine','ferro','vitd','calcio','antibiot'];
+const MDF={};MEDS.forEach(m=>MDF[m[0]]=m);
+{const pool=document.createElement('div');pool.hidden=true;document.body.appendChild(pool);
+ MEDS.forEach(([id,nome])=>pool.insertAdjacentHTML('beforeend',`<label data-md="${id}"><input type="checkbox" id="md_${id}">${nome}</label>`));
+ const sug=$('mdSug'),all=$('mdAll');[...pool.children].forEach(l=>all.appendChild(l));pool.remove();}
+function mdUpdate(){
+ const sel=new Set((typeof DCKEYS!=='undefined'?DCKEYS:[]).filter(k=>ck('dc_'+k)));
+ const sug=$('mdSug'),all=$('mdAll');
+ MEDS.forEach(([id,,,ds])=>{const l=document.querySelector(`label[data-md="${id}"]`);const rel=ds.some(d=>sel.has(d))||MDC.includes(id)||$('md_'+id).checked;(rel?sug:all).appendChild(l)});
+ $('mdNote').textContent=sel.size?'Remédios comuns para as doenças marcadas, mais os de uso geral. Os outros ficam em “Ver todos”.':'Marque as doenças na aba anterior para ver os remédios mais usados para cada uma. Abaixo, os de uso geral.';
+ const on=MEDS.filter(([id])=>$('md_'+id).checked);
+ R.meds=on;
+ {const nm=document.getElementById('nmed');if(nm)nm.placeholder=on.length?`${on.length} marcados na lista`:''}
+ $('mdInt').innerHTML=on.length?`<div class="tops">${on.map(([id,nome,cl,,it])=>`<article class="top dcard"><h4>${nome}</h4><p class="note">${cl}</p><ul>${it.map(x=>`<li>${x}</li>`).join('')}</ul></article>`).join('')}</div><div class="btns"><button type="button" class="sec" id="mdAdd">Adicionar interações à conduta</button></div>`:'<p class="note">Marque os remédios em uso para ver as interações com a alimentação.</p>';
+}
+document.addEventListener('click',e=>{if(e.target.id!=='mdAdd')return;const c=$('conduta'),ti='Medicamentos e alimentação';
+ if(c.value.includes(ti+':')){e.target.textContent='Já está na conduta';return}
+ c.value=(c.value.trim()?c.value.trim()+'\n\n':'')+ti+':\n'+(R.meds||[]).map(m=>`- ${m[1]}: ${m[5]}.`).join('\n');e.target.textContent='Adicionado';resumo();save()});
+function mdResumo(L,t){const on=R.meds||[], nm=gnum('nmed');if(!on.length&&!t('meds')&&nm==null)return;
+ L.push('','MEDICAMENTOS');if(nm!=null)L.push(`- ${nm} medicamentos por dia`);if(on.length)on.forEach(m=>L.push(`- ${m[1]}: ${m[5]}`));if(t('meds'))L.push('- Outros: '+t('meds'))}
+// ===== Exames =====
+const EXG=[
+ ['Pressão arterial',[['pas','Sistólica','mmHg'],['pad','Diastólica','mmHg']]],
+ ['Glicemia',[['glic','Glicemia de jejum','mg/dL'],['hba1c','Hemoglobina glicada','%']]],
+ ['Lipídios',[['ct','Colesterol total','mg/dL'],['ldl','LDL','mg/dL'],['hdl','HDL','mg/dL'],['tg','Triglicerídeos','mg/dL']]],
+ ['Rins e eletrólitos',[['creat','Creatinina','mg/dL'],['ureia','Ureia','mg/dL'],['pot','Potássio','mEq/L'],['sodio_s','Sódio','mEq/L'],['fosf','Fósforo','mg/dL'],['acur','Ácido úrico','mg/dL']]],
+ ['Sangue e vitaminas',[['hb','Hemoglobina','g/dL'],['ferr','Ferritina','ng/mL'],['b12','Vitamina B12','pg/mL'],['vitd','Vitamina D (25-OH)','ng/mL'],['alb','Albumina','g/dL'],['pcr','Proteína C reativa','mg/L']]],
+ ['Fígado e tireoide',[['tgo','TGO (AST)','U/L'],['tgp','TGP (ALT)','U/L'],['tsh','TSH','mUI/L']]]];
+$('exGrid').innerHTML=EXG.map(([g,fs])=>`<h3>${g}</h3><div class="grid">${fs.map(([id,l,u])=>`<label class="f">${l} (${u})<input type="text" inputmode="decimal" id="${id}"></label>`).join('')}</div>`).join('');
+const EXN=[...EXG.flatMap(g=>g[1])].reduce((o,[id,l,u])=>(o[id]=[l,u],o),{});
+// exames sugeridos por doença e por remédio
+const EXS={hta:['creatinina e TFG','potássio','sódio','lipídios','glicemia'],dm:['hemoglobina glicada','glicemia','creatinina e TFG','albuminúria','lipídios'],predm:['glicemia','hemoglobina glicada','lipídios'],dlp:['lipídios','TGO/TGP','TSH'],obes:['glicemia','hemoglobina glicada','lipídios','TGO/TGP','TSH'],dcv:['lipídios','glicemia','creatinina e TFG','potássio'],drc:['creatinina e TFG','ureia','potássio','fósforo','hemoglobina','albumina','vitamina D'],dpoc:['hemoglobina','albumina','vitamina D'],cancer:['hemoglobina','albumina','PCR'],osteo:['vitamina D','cálcio','creatinina e TFG'],esteatose:['TGO/TGP','glicemia','lipídios'],hipot:['TSH'],gota:['ácido úrico','creatinina e TFG'],mental:['TSH','vitamina B12','vitamina D'],demencia:['vitamina B12','TSH','vitamina D','hemoglobina'],parkinson:['vitamina B12','vitamina D']};
+const EXMD={metformina:['vitamina B12'],omeprazol:['vitamina B12','magnésio'],hctz:['potássio','sódio','ácido úrico'],furosemida:['potássio','sódio','creatinina e TFG'],espironolactona:['potássio','creatinina e TFG'],losartana:['potássio','creatinina e TFG'],enalapril:['potássio','creatinina e TFG'],captopril:['potássio'],varfarina:['INR'],sinvastatina:['TGO/TGP'],atorva:['TGO/TGP'],litio:['lítio no sangue','TSH','creatinina e TFG'],corticoide:['glicemia'],levotiroxina:['TSH'],digoxina:['potássio','digoxina no sangue'],isglt2:['creatinina e TFG'],antipsic:['glicemia','lipídios']};
+const cl=(c,t)=>[c,t];
+function exCalc(){
+ const g=gnum, sx=rv('sexo'), M=sx==='M', age=R.age!=null?R.age:g('idade');
+ const pas=g('pas'),pad=g('pad'),gl=g('glic'),a1c=g('hba1c');
+ let pa=null;
+ if(pas!=null&&pad!=null){const cS=pas>=180?5:pas>=160?4:pas>=140?3:pas>=130?2:pas>=120?1:0, cD=pad>=110?5:pad>=100?4:pad>=90?3:pad>=85?2:pad>=80?1:0;
+  pa=[['PA ótima','k'],['PA normal','k'],['Pré-hipertensão','m'],['Hipertensão estágio 1','w'],['Hipertensão estágio 2','w'],['Hipertensão estágio 3','w']][Math.max(cS,cD)]}
+ const cgl=gl==null?null:gl>=126?['faixa de diabetes (confirmar com segundo exame)','w']:gl>=100?['pré-diabetes','m']:['normal','k'];
+ const ca1=a1c==null?null:a1c>=6.5?['faixa de diabetes (confirmar)','w']:a1c>=5.7?['pré-diabetes','m']:['normal','k'];
+ const cr=g('creat'); let egfr=null,cegfr=null;
+ if(cr&&age!=null&&sx){const k=M?.9:.7,a=M?-.302:-.241;egfr=142*Math.pow(Math.min(cr/k,1),a)*Math.pow(Math.max(cr/k,1),-1.2)*Math.pow(.9938,age)*(M?1:1.012);
+  cegfr=egfr>=90?['G1, normal ou alta','k']:egfr>=60?['G2, levemente diminuída','k']:egfr>=45?['G3a, leve a moderada','m']:egfr>=30?['G3b, moderada a grave','w']:egfr>=15?['G4, gravemente diminuída','w']:['G5, falência renal','w']}
+ R.met={pas,pad,pa,gl,cgl,a1c,ca1,egfr,cegfr};
+ const L=[], v=id=>g(id), f=(x,d=1)=>fmt(x,d);
+ if(pa)L.push(cl(pa[1],`Pressão <b>${pas}/${pad} mmHg</b>: ${pa[0]} <span class="note">(uma medida isolada não fecha diagnóstico)</span>`));
+ if(cgl)L.push(cl(cgl[1],`Glicemia de jejum <b>${f(gl,0)} mg/dL</b>: ${cgl[0]} (SBD)`));
+ if(ca1)L.push(cl(ca1[1],`Hemoglobina glicada <b>${f(a1c)}%</b>: ${ca1[0]} (SBD)`));
+ const ct=v('ct'),hdl=v('hdl'),tg=v('tg'),ldl=v('ldl');
+ const lip=[ct!=null&&`CT ${f(ct,0)}`,ldl!=null&&`LDL ${f(ldl,0)}`,hdl!=null&&`HDL ${f(hdl,0)}`,ct!=null&&hdl!=null&&`não-HDL ${f(ct-hdl,0)}`,tg!=null&&`TG ${f(tg,0)}`].filter(Boolean);
+ if(lip.length)L.push(cl(tg>=500?'w':(tg>=150||(hdl!=null&&sx&&hdl<(M?40:50)))?'m':'',`Lipídios: <b>${lip.join(' · ')}</b> mg/dL${tg>=150?`. Triglicerídeos ${tg>=500?'muito ':''}altos`:''}${hdl!=null&&sx&&hdl<(M?40:50)?`. HDL baixo (&lt;${M?40:50})`:''}. <span class="note">Metas de LDL e não-HDL dependem do risco cardiovascular.</span>`));
+ if(egfr!=null)L.push(cl(cegfr[1],`Creatinina <b>${f(cr,2)} mg/dL</b>: TFG estimada <b>${f(egfr,0)} mL/min/1,73 m²</b>, ${cegfr[0]} <span class="note">(CKD-EPI 2021; confirmar com albuminúria e repetição)</span>`));
+ else if(cr)L.push(cl('',`Creatinina <b>${f(cr,2)} mg/dL</b>. <span class="note">Informe idade e sexo para estimar a TFG.</span>`));
+ const k=v('pot'); if(k!=null)L.push(cl(k<3.5||k>5.5?'w':k>5?'m':'k',`Potássio <b>${f(k)} mEq/L</b>: ${k<3.5?'baixo':k>5?'alto':'normal (3,5 a 5,0)'}`));
+ const na=v('sodio_s'); if(na!=null)L.push(cl(na<135||na>145?'w':'k',`Sódio <b>${f(na,0)} mEq/L</b>: ${na<135?'baixo (hiponatremia)':na>145?'alto':'normal (135 a 145)'}`));
+ const p=v('fosf'); if(p!=null)L.push(cl(p>4.5||p<2.5?'m':'k',`Fósforo <b>${f(p)} mg/dL</b>: ${p>4.5?'alto':p<2.5?'baixo':'normal (2,5 a 4,5)'}`));
+ const ua=v('acur'); if(ua!=null&&sx)L.push(cl(ua>(M?7:6)?'m':'k',`Ácido úrico <b>${f(ua)} mg/dL</b>: ${ua>(M?7:6)?'elevado':'normal'}`));
+ const hb=v('hb'); if(hb!=null&&sx)L.push(cl(hb<(M?13:12)?'w':'k',`Hemoglobina <b>${f(hb)} g/dL</b>: ${hb<(M?13:12)?`anemia (OMS: &lt;${M?13:12})`:'sem anemia'}`));
+ const fe=v('ferr'); if(fe!=null)L.push(cl(fe<15?'w':fe<30?'m':'k',`Ferritina <b>${f(fe,0)} ng/mL</b>: ${fe<15?'deficiência de ferro (OMS)':fe<30?'estoques de ferro baixos':'estoques preservados'} <span class="note">(inflamação eleva a ferritina)</span>`));
+ const b=v('b12'); if(b!=null)L.push(cl(b<200?'w':b<300?'m':'k',`Vitamina B12 <b>${f(b,0)} pg/mL</b>: ${b<200?'deficiência':b<300?'limítrofe':'adequada'}`));
+ const risco=(typeof DCAPP!=='undefined'&&DCAPP==='idoso')||ck('dc_osteo')||ck('dc_drc');
+ const vd=v('vitd'); if(vd!=null)L.push(cl(vd<20?'w':vd<30&&risco?'m':'k',`Vitamina D <b>${f(vd,0)} ng/mL</b>: ${vd<20?'deficiência':vd<30?(risco?'abaixo de 30, meta para grupos de risco':'adequada para a população geral (acima de 20)'):'adequada'} <span class="note">(SBPC/SBEM 2017)</span>`));
+ const al=v('alb'); if(al!=null)L.push(cl(al<3.5?'m':'k',`Albumina <b>${f(al)} g/dL</b>: ${al<3.5?'baixa; reflete inflamação e gravidade, não só nutrição':'normal'}`));
+ const ou=['ureia','pcr','tgo','tgp','tsh'].filter(id=>v(id)!=null).map(id=>`${EXN[id][0]} ${f(v(id),id==='tsh'?2:0)} ${EXN[id][1]}`);
+ if(ou.length)L.push(cl('',`${ou.join(' · ')} <span class="note">(compare com a referência do laboratório)</span>`));
+ R.exL=L;
+ box('r-ex',L);
+ // sugeridos
+ const why={};const addW=(ex,src)=>{(why[ex]=why[ex]||new Set()).add(src)};
+ (typeof DCKEYS!=='undefined'?DCKEYS:[]).filter(k=>ck('dc_'+k)).forEach(k=>(EXS[k]||[]).forEach(x=>addW(x,DCX[k][0].split(' (')[0].toLowerCase())));
+ (typeof MEDS!=='undefined'?MEDS:[]).filter(([id])=>ck('md_'+id)).forEach(([id,nome])=>(EXMD[id]||[]).forEach(x=>addW(x,nome.split(/ ou |,| \(/)[0])));
+ const ks=Object.keys(why);
+ $('exSug').innerHTML=ks.length?`<ul class="dl">${ks.map(x=>`<li><b>${x[0].toUpperCase()+x.slice(1)}</b>: ${[...why[x]].join(', ')}</li>`).join('')}</ul>`:'<p class="note">Marque doenças e medicamentos para ver os exames mais úteis para acompanhar.</p>';
+}
+function exResumo(L,t){
+ const g=gnum, it=[];
+ EXG.forEach(([,fs])=>fs.forEach(([id,l,u])=>{if(id==='pas'||id==='pad')return;const x=g(id);if(x!=null)it.push(`${l} ${fmt(x,['creat','tsh','hba1c','pot','fosf','acur','hb','alb'].includes(id)?(id==='creat'||id==='tsh'?2:1):0)} ${u}`)}));
+ const m=R.met||{};
+ if(!it.length&&!m.pa&&!t('exames'))return;
+ L.push('','EXAMES'+(t('exdata')?' ('+t('exdata').split('-').reverse().join('/')+')':''));
+ if(m.pa)L.push(`- PA ${m.pas}/${m.pad} mmHg (${m.pa[0].toLowerCase()})`);
+ if(it.length)L.push('- '+it.join('; '));
+ const al=[m.cgl&&m.cgl[1]!=='k'&&'glicemia: '+m.cgl[0],m.ca1&&m.ca1[1]!=='k'&&'HbA1c: '+m.ca1[0],m.egfr!=null&&`TFG ${fmt(m.egfr,0)} (${m.cegfr[0]})`].filter(Boolean);
+ if(al.length)L.push('- '+al.join('; '));
+ if(t('exames'))L.push('- '+t('exames'));
 }
 
 let SUG=[];
@@ -1245,6 +1386,6 @@ $('limpar').addEventListener('click',()=>{if(!armed){armed=true;$('limpar').text
 resumo();
 }
 </script>
-<script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
+<script>if("serviceWorker" in navigator)addEventListener("load",()=>{navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>{if(/\/(crianca|adulto|idoso)\/$/.test(r.scope))r.unregister()})).catch(()=>{});navigator.serviceWorker.register("../sw.js",{scope:"../"}).catch(()=>{})})</script>
 </body>
 </html>

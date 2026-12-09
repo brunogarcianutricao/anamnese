@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Anamnese Nutricional da Criança</title>
-<link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#3D1E3B">
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#F08456">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Anamnese Criança">
+<meta name="apple-mobile-web-app-title" content="Anamnese">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="icon" href="../icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700;800&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -198,6 +198,21 @@ header.top{padding-bottom:24px}
 .pager{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin-top:28px;padding-top:18px;border-top:1px solid var(--linha)}
 .pager button:only-child{margin-left:auto}
 .step{font-size:13px;color:var(--tinta-suave);margin:0 0 6px;font-weight:600}
+/* ===== Temas por ficha ===== */
+body{--tema:var(--berinjela);--tema-ink:var(--cartao);--tema-kw:var(--mostarda)}
+body.t-crianca{--tema:var(--coral);--tema-ink:var(--berinjela);--tema-kw:var(--berinjela)}
+body.t-adulto{--tema:var(--mostarda);--tema-ink:var(--berinjela);--tema-kw:var(--berinjela)}
+header.top{background:var(--tema);color:var(--tema-ink)}
+header.top .kw{color:var(--tema-kw)}
+body.t-crianca header.top .kw,body.t-adulto header.top .kw{background:var(--cartao);border-radius:10px;padding:0 .22em}
+header.top .hmeta span{border-color:var(--tema-kw);color:var(--tema-ink)}
+.nav a.on,.side a.on{background:var(--tema);color:var(--tema-ink);border-color:var(--tema)}
+.side a.on svg{color:var(--tema-kw)}
+h2 .ic{background:var(--tema);color:var(--tema-ink)}
+.prog i{background:var(--tema)}
+a.home{display:inline-flex;align-items:center;gap:6px;min-height:34px;margin-top:8px;padding:4px 14px;border-radius:99px;background:var(--tema);color:var(--tema-ink);font-weight:700;font-size:14px;text-decoration:none}
+.tools .grow{flex:1}
+@media(max-width:600px){.tools{row-gap:0}.tools .hsw{order:3;flex-basis:100%;margin-top:4px}}
 .mkg[hidden]{display:none}
 .zt{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px;margin-top:14px}
 .zt .res{margin:0}
@@ -205,18 +220,17 @@ header.top{padding-bottom:24px}
 .apps{margin:14px 0 0;font-size:14px;opacity:.9}.apps a{color:var(--mostarda);font-weight:700}
 </style>
 </head>
-<body>
+<body class="t-crianca">
 <header class="top"><div class="hwrap"><div>
   <h1>Anamnese nutricional <span class="kw">da criança</span></h1>
   <p class="lead">Do nascimento aos 9 anos e 11 meses. Escores-z da OMS, marcadores de consumo por idade e necessidades se calculam sozinhos, e o resumo sai pronto para o prontuário.</p>
   <div class="hmeta"><span>OMS 2006 e 2007</span><span>SISVAN</span><span>SBP</span><span>Guia &lt;2 anos</span><span>DRI</span><span>TACO</span></div>
-   <p class="apps">Outras fichas: <a href="../">Idoso</a> · <a href="../adulto/">Adulto</a></p>
- </div></div></header>
+  </div></div></header>
 <div class="bar"><div class="barin">
   <div class="chips" id="chips"></div>
-  <div class="tools"><label class="hsw"><input type="checkbox" id="showhint" checked> Mostrar como perguntar ao responsável</label><button type="button" class="clr" id="limpar2">Limpar dados</button></div>
+  <div class="tools"><a class="home" href="../" aria-label="Voltar à tela inicial e trocar de ficha">← Início · Criança</a><label class="hsw"><input type="checkbox" id="showhint" checked> Mostrar como perguntar ao responsável</label><span class="grow"></span><button type="button" class="clr" id="limpar2">Limpar dados</button></div>
   <nav class="nav">
-    <a href="#s-id">Identificação</a><a href="#s-antro">Antropometria</a><a href="#s-alim">Aleitamento</a><a href="#s-cons">Consumo</a><a href="#s-comp">Comportamento</a><a href="#s-sint">Sintomas</a><a href="#s-nec">Necessidades</a><a href="#s-ori">Orientações</a><a href="#s-res">Resumo</a><a href="#s-ref">Fontes</a>
+    <a href="#s-id">Identificação</a><a href="#s-doe">Doenças</a><a href="#s-antro">Antropometria</a><a href="#s-alim">Aleitamento</a><a href="#s-cons">Consumo</a><a href="#s-comp">Comportamento</a><a href="#s-sint">Sintomas</a><a href="#s-nec">Necessidades</a><a href="#s-ori">Orientações</a><a href="#s-res">Resumo</a><a href="#s-ref">Fontes</a>
   </nav>
 </div><div class="prog"><i id="progbar"></i></div></div>
 <main>
@@ -237,8 +251,6 @@ header.top{padding-bottom:24px}
     <label class="f">Creche ou escola<select id="escola"><option value="">Selecione</option><option>Não frequenta</option><option>Creche, meio período</option><option>Creche, período integral</option><option>Escola, meio período</option><option>Escola, período integral</option></select></label>
   </div>
   <label class="f mt">Motivo da consulta e queixa principal<textarea id="queixa"></textarea></label>
-  <label class="f mt">Diagnósticos, internações e acompanhamentos<textarea id="doencas"></textarea></label>
-  <label class="f mt">Medicamentos em uso<textarea id="meds"></textarea></label>
   <h3>Gestação e nascimento</h3>
   <div class="grid">
     <label class="f">Idade gestacional ao nascer (semanas)<small>Abaixo de 37, usa a idade corrigida até 2 anos</small><input type="text" inputmode="decimal" id="ig"></label>
@@ -248,6 +260,15 @@ header.top{padding-bottom:24px}
   </div>
   <label class="f mt">Intercorrências na gestação ou no nascimento<small>Diabetes gestacional, UTI neonatal, icterícia...</small><textarea id="interc"></textarea></label>
   <div class="q"><p>Histórico familiar</p><div class="opts" data-cb="fam" data-o="obes|Obesidade nos pais;dm|Diabetes;dlp|Colesterol ou triglicerídeos altos;has|Hipertensão;alerg|Alergias alimentares;anemia|Anemia"></div></div>
+</section>
+
+<section id="s-doe">
+  <h2>Doenças</h2>
+  <p class="sub">Marque as doenças diagnosticadas. Para cada uma aparecem a pré-avaliação, com os dados já preenchidos, e as sugestões nutricionais.</p>
+  <div class="opts" data-cb="dc" data-o="obes|Obesidade;anemia|Anemia;aplv|Alergia ao leite (APLV);celiaca|Doença celíaca;dm1|Diabetes tipo 1;dlp|Colesterol alto;constip|Constipação crônica;drge|Refluxo;asma|Asma;tea|Autismo (TEA)"></div>
+  <label class="f mt">Outros diagnósticos e detalhes<small>Tempo de diagnóstico, controle, complicações, internações</small><textarea id="doencas"></textarea></label>
+  <label class="f mt">Medicamentos e suplementos em uso<textarea id="meds"></textarea></label>
+  <div id="dcnt"></div>
 </section>
 
 <section id="s-antro">
@@ -474,7 +495,7 @@ const HINT={
  mama:'“Ele ainda mama no peito? Até quando mamou?”'
 };
 const FHINT={nome:'Confirme a data de nascimento na caderneta da criança.',ig:'“Ele nasceu com quantas semanas? Foi antes do tempo?” Confira na caderneta.',pn:'Peso e comprimento ao nascer estão na caderneta.',ame:'“Até que idade ele tomou só o leite do peito, sem água, chá, suco ou outro leite?”',ia:'“Com quantos meses ele começou a comer outras coisas além do leite? O que foi primeiro?”',lv:'“Ele toma leite de caixinha ou de saquinho? Desde que idade?”',apetite:'“Como é a vontade de comer dele? Pede comida, come bem nas refeições?”',nref:'“Quantas vezes ele come por dia, contando mamadas, lanches e as refeições na escola?”',copos:'“Quantos copos de água ele bebe por dia? Leva garrafinha para a escola?”',prepara:'“Quem cozinha e quem dá a comida para ele? Ele come na escola?”',alerg:'“Tem algum alimento que faz mal, dá alergia, ou que ele não come de jeito nenhum? E os preferidos?”',supl:'“Ele toma alguma vitamina, ferro, gotinha de vitamina D ou algum suplemento? Quem indicou?”',evac:'“Quantas vezes por semana ele faz cocô? Faz força, chora, segura?”',bristol:'Mostre a figura da escala de Bristol e peça para apontar como costuma ser.',queixa:'“O que trouxe vocês aqui hoje? O que mais preocupa na alimentação dele?”',pesoant:'Veja na caderneta o último peso registrado e a data.',telas:'“Quanto tempo por dia ele fica na TV, celular, tablet ou videogame, somando tudo?”',sono:'“Que horas ele dorme e acorda? Dorme durante o dia? Acorda à noite para mamar ou comer?”',ativ:'“Quanto tempo por dia ele corre, brinca de bola, anda de bicicleta, faz educação física ou esporte?”'};
-const GHINT={cp:'“Como é a hora da refeição na casa? Ele come junto com vocês? Na frente da TV? Vocês precisam insistir ou dar algo em troca para ele comer?”',sel:'“Quantos alimentos diferentes ele aceita, mais ou menos? Recusa coisas novas? Tem algum grupo que ele não come de jeito nenhum?”',rf:'“Ele engasga, vomita ou chora muito para comer? Já perdeu peso ou parou de crescer?”',gi:'“Ele tem vômito, diarreia, dor de barriga, gases? Já viu sangue no cocô?”',roma:'“Ele segura o cocô, faz força, chora? O cocô é muito grosso, chega a entupir o vaso? Já sujou a roupa sem perceber?”',cl:'“Ele tem cárie ou dor de dente? Fica doente com frequência? Anda cansado?”',fam:'“Alguém na família tem obesidade, diabetes, colesterol alto, pressão alta, alergia alimentar ou anemia?”',lei:'“Ele usa mamadeira ou chupeta? Toma leite de fórmula? Mama ou toma mamadeira de madrugada?”',a2:'“Antes dos 2 anos, ele ganhou açúcar, mel, bolacha, suco de caixinha ou refrigerante?”',soc:'“O dinheiro dá para comprar a comida da casa? Ele come a merenda ou leva lanche? Fica com avós ou babá parte do dia?”'};
+const GHINT={dc:'“Ele tem algum diagnóstico, como anemia, alergia ao leite, doença celíaca, asma ou outro? Quem diagnosticou? Faz algum tratamento?”',cp:'“Como é a hora da refeição na casa? Ele come junto com vocês? Na frente da TV? Vocês precisam insistir ou dar algo em troca para ele comer?”',sel:'“Quantos alimentos diferentes ele aceita, mais ou menos? Recusa coisas novas? Tem algum grupo que ele não come de jeito nenhum?”',rf:'“Ele engasga, vomita ou chora muito para comer? Já perdeu peso ou parou de crescer?”',gi:'“Ele tem vômito, diarreia, dor de barriga, gases? Já viu sangue no cocô?”',roma:'“Ele segura o cocô, faz força, chora? O cocô é muito grosso, chega a entupir o vaso? Já sujou a roupa sem perceber?”',cl:'“Ele tem cárie ou dor de dente? Fica doente com frequência? Anda cansado?”',fam:'“Alguém na família tem obesidade, diabetes, colesterol alto, pressão alta, alergia alimentar ou anemia?”',lei:'“Ele usa mamadeira ou chupeta? Toma leite de fórmula? Mama ou toma mamadeira de madrugada?”',a2:'“Antes dos 2 anos, ele ganhou açúcar, mel, bolacha, suco de caixinha ou refrigerante?”',soc:'“O dinheiro dá para comprar a comida da casa? Ele come a merenda ou leva lanche? Fica com avós ou babá parte do dia?”'};
 const q=(name,text,o,auto)=>`<div class="q"><p>${text}${auto?`<span class="auto" id="au_${name}"></span>`:''}</p>${HINT[name]?`<p class="hint">${HINT[name]}</p>`:''}<div class="opts">${rgHTML(name,o)}</div></div>`;
 const SN=[['1','Sim'],['0','Não'],['9','Não sabe']];
 
@@ -675,7 +696,7 @@ function resumo(){
  if(t('resp'))L.push('Informante: '+t('resp'));
  if(t('escola'))L.push('Creche/escola: '+t('escola'));
  if(t('queixa'))L.push('Motivo: '+t('queixa'));
- if(t('doencas'))L.push('Diagnósticos: '+t('doencas'));
+ {const dcl=lab('[id^=dc_]');if(dcl.length||t('doencas'))L.push('Diagnósticos: '+[dcl.join(', '),t('doencas')].filter(Boolean).join('. '))}
  if(t('meds'))L.push('Medicamentos: '+t('meds'));
  const n=R.nasc, nb=[n.ig!=null?`${fmt(n.ig,0)} semanas (${n.cig})`:'',n.pn!=null?`${fmt(n.pn,0)} g (${n.cpn})`:'',num('cn')!=null?`${fmt(num('cn'))} cm`:'',t('parto')].filter(Boolean);
  if(nb.length)L.push('Nascimento: '+nb.join('; '));
@@ -736,7 +757,7 @@ function resumo(){
  $('resumo').value=L2.join('\n');
 }
 
-const ICONS={'s-ori':'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/>','s-id':'<circle cx="12" cy="7" r="3.5"/><path d="M6 21c0-3.5 2.7-6 6-6s6 2.5 6 6"/>','s-antro':'<path d="M12 2v20M8 6h4M8 10h4M8 14h4M8 18h4"/><circle cx="17" cy="6" r="2"/>','s-alim':'<path d="M9 3h6M10 3v3l-2 3v10a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2V9l-2-3V3"/><path d="M8 13h8"/>','s-cons':'<path d="M5 3v7a3 3 0 0 0 6 0V3M8 3v18M16 21V3c2.5 1 4 4 4 8h-4"/>','s-comp':'<circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/>','s-sint':'<path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/>','s-nec':'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>','s-res':'<path d="M6 3h8l4 4v14H6z"/><path d="M9 12h6M9 16h6"/>','s-ref':'<path d="M4 5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/>'};
+const ICONS={'s-doe':'<path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z"/><path d="M9 12h6M12 9v6"/>','s-med':'<rect x="3" y="9" width="18" height="7" rx="3.5"/><path d="M12 9v7"/>','s-exa':'<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/><path d="M7.5 15h9"/>','s-ori':'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/>','s-id':'<circle cx="12" cy="7" r="3.5"/><path d="M6 21c0-3.5 2.7-6 6-6s6 2.5 6 6"/>','s-antro':'<path d="M12 2v20M8 6h4M8 10h4M8 14h4M8 18h4"/><circle cx="17" cy="6" r="2"/>','s-alim':'<path d="M9 3h6M10 3v3l-2 3v10a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2V9l-2-3V3"/><path d="M8 13h8"/>','s-cons':'<path d="M5 3v7a3 3 0 0 0 6 0V3M8 3v18M16 21V3c2.5 1 4 4 4 8h-4"/>','s-comp':'<circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/>','s-sint':'<path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/>','s-nec':'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>','s-res':'<path d="M6 3h8l4 4v14H6z"/><path d="M9 12h6M9 16h6"/>','s-ref':'<path d="M4 5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/>'};
 const svgI=k=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]}</svg>`;
 for(const k in ICONS){const h=document.querySelector('#'+k+' h2');if(h)h.insertAdjacentHTML('afterbegin',`<span class="ic">${svgI(k)}</span>`)}
 $('side').innerHTML=[...document.querySelectorAll('.nav a')].map(a=>{const k=a.getAttribute('href').slice(1);return `<a href="#${k}">${svgI(k)}${a.textContent}</a>`}).join('')+'<p class="pc" id="pc"></p>';
@@ -1017,6 +1038,65 @@ const TOP={
  regurgitacao:['Regurgitação e refluxo do bebê',['Regurgitar é comum no primeiro ano e costuma melhorar sozinho, se o bebê ganha peso e está bem.','Colocar para arrotar, evitar excesso de volume nas mamadas e não deitar logo após mamar.','Sinais de alerta: recusa alimentar, perda de peso, vômitos em jato, sangue ou choro intenso: avaliação pediátrica.']],
  seguranca:['Segurança dos alimentos',['Lavar as mãos antes de preparar e oferecer os alimentos.','Higienizar frutas e verduras.','Mamadeiras e utensílios bem lavados; fórmula preparada na hora, com água fervida, na diluição do rótulo.','Não oferecer restos de mamadeira ou de comida que ficaram fora da geladeira.']]
 };
+const DCAPP='crianca', DCKEYS=['obes', 'anemia', 'aplv', 'celiaca', 'dm1', 'dlp', 'constip', 'drge', 'asma', 'tea'];
+// ===== Doenças da infância: pré-avaliação e sugestões =====
+const DCX={
+ obes:['Obesidade ou excesso de peso',
+  ['Curva de IMC para idade ao longo das consultas','Bebidas açucaradas, ultraprocessados e lanches','Telas, sono e atividade física','Pressão arterial, glicemia e lipídios conforme a idade (pediatra)','Histórico familiar de obesidade e diabetes'],
+  ['O objetivo costuma ser manter o peso enquanto a criança cresce, sem dieta restritiva.','Mudanças para a família toda: mesmas refeições, sem alimentos proibidos só para a criança.','Trocar bebidas açucaradas por água e reduzir ultraprocessados em casa.','Menos telas, mais brincadeiras ativas e sono adequado.','Não comentar o corpo da criança nem usar comida como recompensa.']],
+ anemia:['Anemia por deficiência de ferro',
+  ['Hemograma e ferritina','Leite de vaca antes de 1 ano ou em excesso','Carnes, feijão e folhas verde-escuras na rotina','Suplementação preventiva de ferro conforme a idade','Palidez, cansaço, infecções de repetição'],
+  ['Carne, frango, peixe, ovo ou fígado todos os dias, junto com feijão.','Fruta rica em vitamina C (laranja, acerola, goiaba) junto do almoço e do jantar.','Não oferecer leite junto das refeições principais e não exagerar na quantidade de leite.','Tratamento com ferro conforme prescrição; tomar longe do leite.','Reavaliar hemograma e ferritina conforme o pediatra.']],
+ aplv:['Alergia à proteína do leite de vaca',
+  ['Quem fez o diagnóstico e com qual teste','Sintomas (pele, intestino, sangue nas fezes, vômitos) e desde quando','Mãe que amamenta faz exclusão de leite?','Fórmula em uso, se não mama','Cálcio da alimentação'],
+  ['Exclusão do leite e derivados só com diagnóstico, por tempo definido e com reavaliação.','Mantendo a amamentação, a mãe pode precisar excluir o leite, com orientação e reposição de cálcio.','Quem não mama: fórmula extensamente hidrolisada ou de aminoácidos, conforme prescrição; bebidas vegetais não substituem a fórmula.','Ler sempre o rótulo: a lista de alergênicos fica abaixo dos ingredientes.','Garantir o cálcio com outros alimentos e suplemento, se indicado.']],
+ celiaca:['Doença celíaca',
+  ['Diagnóstico confirmado (sorologia e biópsia)','Crescimento: estatura e peso para idade','Anemia e deficiências (ferro, vitamina D)','Contaminação cruzada em casa e na escola'],
+  ['Dieta sem glúten para sempre: trigo, cevada, centeio e, em geral, aveia que não seja certificada sem glúten.','Arroz, milho, mandioca, batata, feijão, carnes, ovos, frutas e verduras são naturalmente sem glúten.','Evitar contaminação cruzada: utensílios, torradeira e óleo de fritura separados.','Ler o rótulo: “contém glúten” é obrigatório nos produtos.','Avisar a escola e acompanhar o crescimento.']],
+ dm1:['Diabetes tipo 1',
+  ['Esquema de insulina e quem aplica','Contagem de carboidratos já é usada?','Episódios de hipoglicemia e como trata','Lanches na escola e atividade física'],
+  ['Alimentação igual à recomendada para a idade, sem proibições, com carboidrato distribuído ao longo do dia.','Contagem de carboidratos para ajustar a insulina das refeições.','Ter sempre carboidrato rápido para a hipoglicemia (suco, açúcar) e ensinar a escola.','Lanche planejado antes de atividade física, conforme a glicemia.','Acompanhamento com a equipe de endocrinologia pediátrica.']],
+ dlp:['Colesterol ou triglicerídeos altos',
+  ['Perfil lipídico e histórico familiar','Excesso de peso associado','Frituras, embutidos, doces e bebidas açucaradas'],
+  ['Reduzir frituras, embutidos, biscoitos recheados e salgadinhos.','Triglicerídeos altos: cortar bebidas açucaradas e doces.','Fibras: feijão, aveia, frutas e verduras todos os dias.','Peixe 2 vezes por semana e azeite no lugar de gorduras sólidas.','Atividade física diária, conforme a idade.']],
+ constip:['Constipação crônica',
+  ['Critérios de Roma IV e sinais de alerta (começo muito cedo, sangue, distensão, atraso do crescimento)','Fibras, água e leite em excesso','Rotina de banheiro e retenção'],
+  ['Mais fibras aos poucos: frutas com casca e bagaço, verduras, feijão e aveia.','Mais água ao longo do dia.','Sentar no vaso 5 a 10 minutos depois das refeições, com os pés apoiados.','Evitar excesso de leite e de farináceos refinados.','Laxante, se prescrito, junto com as mudanças na alimentação.']],
+ drge:['Refluxo gastroesofágico',
+  ['Ganho de peso e crescimento','Recusa alimentar, choro intenso, vômitos','Volume e intervalo das mamadas ou refeições'],
+  ['No bebê, regurgitar é comum e melhora sozinho se ele ganha peso e está bem.','Evitar excesso de volume nas mamadas e colocar para arrotar.','Não deitar logo após comer; nas crianças maiores, jantar 2 horas antes de deitar.','Na criança maior, observar o que piora (frituras, chocolate, refrigerante).','Sinais de alerta (perda de peso, sangue, vômito em jato): avaliação pediátrica.']],
+ asma:['Asma ou alergia respiratória',
+  ['Uso de corticoide inalatório ou oral','Excesso de peso, que piora a asma','Alergia alimentar associada'],
+  ['Alimentação variada, com frutas e verduras todos os dias.','Manter peso adequado para a idade.','Com corticoide oral frequente: cálcio, vitamina D e menos sal e açúcar.','Exclusão de alimentos só se houver alergia alimentar confirmada.']],
+ tea:['Transtorno do espectro autista',
+  ['Lista de alimentos aceitos e texturas','Crescimento e sinais de deficiências','Constipação','Sensibilidades sensoriais e rotina das refeições'],
+  ['Exposição gradual e repetida a alimentos novos, parecidos com os já aceitos (cor, textura, marca).','Rotina previsível de horários e local das refeições.','Sem pressão: deixar tocar, cheirar e brincar com o alimento.','Atenção a deficiências quando a variedade é muito pequena; suplemento se indicado.','Trabalho conjunto com terapia ocupacional e fonoaudiologia.','Dietas de exclusão (sem glúten, sem caseína) só com indicação clínica.']]
+};
+const DCDUP={obes:['excesso'],anemia:['ferro'],aplv:['alergia'],constip:['constipacao'],drge:['regurgitacao']};
+const gnum=id=>{const e=document.getElementById(id);if(!e)return null;const x=parseFloat((e.value||'').replace(',','.'));return isFinite(x)?x:null};
+function dcDin(k){
+ const T=RC&&RC.n?RC.t:null, Z=R.Z||{}, d=[], MT=metas();
+ const zz=(n,z,c)=>z!=null&&d.push([c[1],`${n} ${fz(z)}: ${c[0].toLowerCase()}`]);
+ if(k==='obes'){zz('IMC/I',Z.imci,R.cimc||['','']);if(R.rce!=null)d.push([R.rce>=.5?'m':'k',`Cintura/estatura ${fmt(R.rce,2)}`]);const tl=gnum('telas');if(tl!=null)d.push(['',`Telas ${fmt(tl)} h/dia`])}
+ else if(k==='anemia'){if(T)d.push([T.fe<MT.fe*.8?'m':'k',`Ferro no recordatório: ${fmt(T.fe,1)} mg (meta ${fmt(MT.fe,MT.fe<1?2:0)} mg)`]);const lv=gnum('lv');if(lv!=null&&lv<12)d.push(['w',`Leite de vaca desde ${fmt(lv,0)} meses`]);if(ck('cl_palidez'))d.push(['m','Palidez marcada'])}
+ else if(k==='aplv'){if(T&&R.ageM>=12)d.push([T.ca<MT.ca*.8?'m':'k',`Cálcio no recordatório: ${fmt(T.ca,0)} mg (meta ${MT.ca} mg)`]);if(ck('gi_sang'))d.push(['w','Sangue nas fezes marcado'])}
+ else if(k==='celiaca'){zz('E/I',Z.ei,Z.ei!=null?cEI(Z.ei):['','']);zz('P/I',Z.pi,Z.pi!=null?cPI(Z.pi):['',''])}
+ else if(k==='dm1'){if(T){const miss=RC.meals.filter(m=>['r1','r3','r5'].includes(m.mid)&&!m.has).map(m=>m.ml.toLowerCase());if(miss.length)d.push(['m','Refeição principal sem registro: '+miss.join(', ')]);d.push(['',`Carboidrato no recordatório: ${fmt(T.cho,0)} g`])}}
+ else if(k==='dlp'){zz('IMC/I',Z.imci,R.cimc||['',''])}
+ else if(k==='constip'){if(R.romaN)d.push([R.romaN>=2?'w':'m',`${R.romaN} critério(s) de Roma IV`]);if(T&&MT.fib)d.push([T.fib<MT.fib*.8?'m':'k',`Fibra no recordatório: ${fmt(T.fib,0)} g (meta ${MT.fib} g)`])}
+ else if(k==='drge'){zz('P/I',Z.pi,Z.pi!=null?cPI(Z.pi):['','']);if(ck('rf_vomito'))d.push(['m','Vômitos frequentes marcados'])}
+ else if(k==='asma'){zz('IMC/I',Z.imci,R.cimc||['',''])}
+ else if(k==='tea'){const n=['sel_neo','sel_poucos','sel_grupo','sel_textura'].filter(ck).length;if(n)d.push(['m',`${n} sinal(is) de seletividade marcados`]);zz('IMC/I',Z.imci,R.cimc||['',''])}
+ return d.filter(Boolean)}
+for(const k of DCKEYS)TOP['dc_'+k]=[DCX[k][0],(typeof DCIDOSO!=='undefined'&&DCAPP==='idoso'&&DCIDOSO[k]?[DCIDOSO[k]]:[]).concat(DCX[k][2])];
+function dcHook(S){
+ const sel=DCKEYS.filter(k=>ck('dc_'+k));
+ sel.forEach(k=>S.add('dc_'+k));
+ sel.forEach(k=>(DCDUP[k]||[]).forEach(g=>S.delete(g)));
+ $('dcnt').innerHTML=sel.length?`<div class="tops">${sel.map(k=>{const [ti,pre]=DCX[k], din=dcDin(k), sug=TOP['dc_'+k][1];
+  return `<article class="top dcard"><h4>${ti}</h4><p class="dsub">Pré-avaliação</p>${din.length?`<ul class="dl">${din.map(([c,t])=>`<li class="${c}">${t}</li>`).join('')}</ul>`:''}<ul>${pre.map(x=>`<li>${x}</li>`).join('')}</ul><p class="dsub">Sugestões nutricionais</p><ul>${sug.map(x=>`<li>${x}</li>`).join('')}</ul><button type="button" class="sec addc" data-t="dc_${k}">Adicionar à conduta</button></article>`}).join('')}</div>`:'';
+}
+
 let SUG=[];
 function dicas(){
  const D=[], S=new Set(), T=RC&&RC.n?RC.t:null, nec=R.nec, MT=metas();
@@ -1115,7 +1195,7 @@ function dicas(){
  if(/anemia/.test(dz))S.add('ferro');
  if(/alergi|aplv/.test(dz))S.add('alergia');
  $('dicas').innerHTML=D.length?`<ul class="dl">${D.map(([c,t,top])=>`<li class="${c}">${t}${top?` <a href="#ori-${top}" class="tl">ver orientação</a>`:''}</li>`).join('')}</ul>`:'<p class="note">Preencha o recordatório, a frequência e os marcadores para ver a análise.</p>';
- SUG=[...S];
+ dcHook(S);SUG=[...S];
  const card=k=>{const [ti,b]=TOP[k];return `<article class="top" id="ori-${k}"><h4>${ti}</h4><ul>${b.map(x=>`<li>${x}</li>`).join('')}</ul><button type="button" class="sec addc" data-t="${k}">Adicionar à conduta</button></article>`};
  $('oriSug').innerHTML=SUG.length?`<div class="tops">${SUG.map(k=>card(k)).join('')}</div>`:'<p class="note">Nenhum tema sugerido ainda. Eles aparecem conforme você preenche idade, antropometria, aleitamento, consumo e sintomas.</p>';
  if(!$('oriAll').dataset.ok){$('oriAll').innerHTML=`<div class="tops">${Object.keys(TOP).map(k=>card(k).replace(`id="ori-${k}"`,'')).join('')}</div>`;$('oriAll').dataset.ok=1}
@@ -1207,6 +1287,6 @@ $('limpar').addEventListener('click',()=>{if(!armed){armed=true;$('limpar').text
 resumo();
 }
 </script>
-<script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
+<script>if("serviceWorker" in navigator)addEventListener("load",()=>{navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>{if(/\/(crianca|adulto|idoso)\/$/.test(r.scope))r.unregister()})).catch(()=>{});navigator.serviceWorker.register("../sw.js",{scope:"../"}).catch(()=>{})})</script>
 </body>
 </html>
