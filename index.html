@@ -183,6 +183,10 @@ a.tl,ol.refs a,details.all summary,.hsw{color:var(--berinjela)}
 button.clr{min-height:34px;margin-top:8px;padding:4px 14px;font-size:14px;background:transparent;color:var(--tomate);border:1.5px solid var(--tomate)}
 button.clr.arm{background:var(--tomate);color:var(--cartao)}
 
+/* ===== DCNT ===== */
+.dsub{margin:10px 0 4px;font-weight:700;font-size:14px;color:var(--berinjela)}
+article.dcard ul{flex:none}article.dcard ul.dl{padding-left:0;margin:0 0 6px}article.dcard ul.dl li{font-size:14px;padding:7px 12px}article.dcard button{margin-top:auto}
+
 /* ===== Abas ===== */
 .hwrap{grid-template-columns:minmax(0,1fr)}
 header.top{padding-bottom:24px}
@@ -224,7 +228,11 @@ header.top{padding-bottom:24px}
   </div>
   <div class="q"><p>Sexo</p><div class="opts" data-rg="sexo" data-o="F|Feminino;M|Masculino"></div></div>
   <label class="f mt">Motivo da consulta e queixa principal<textarea id="queixa"></textarea></label>
-  <label class="f mt">Diagnósticos e comorbidades<textarea id="doencas"></textarea></label>
+  <h3>Diagnósticos e comorbidades</h3>
+  <p class="note">Marque as doenças crônicas. Para cada uma aparecem a pré-avaliação, com os dados já preenchidos, e as sugestões nutricionais.</p>
+  <div class="opts" data-cb="dc" data-o="hta|Hipertensão;dm|Diabetes;dlp|Dislipidemia;obes|Obesidade;dcv|Doença cardiovascular;drc|Doença renal crônica;dpoc|DPOC ou asma;cancer|Câncer;osteo|Osteoporose;demencia|Demência;parkinson|Parkinson;hipot|Hipotireoidismo;esteatose|Esteatose hepática;mental|Depressão ou ansiedade"></div>
+  <label class="f mt">Outros diagnósticos e detalhes<small>Tempo de diagnóstico, controle, complicações</small><textarea id="doencas"></textarea></label>
+  <div id="dcnt"></div>
   <div class="grid mt"><label class="f">Nº de medicamentos por dia<input type="text" inputmode="numeric" id="nmed"></label></div>
   <label class="f mt">Medicamentos em uso<small>Atenção a interações com nutrientes e efeitos no apetite, paladar e intestino</small><textarea id="meds"></textarea></label>
 </section>
@@ -425,7 +433,7 @@ const HINT={
  e1:'Leia cada frase e pergunte: “Isso acontece com o(a) senhor(a)? Nada, um pouco, às vezes, bastante ou muito?”'
 };
 const FHINT={apetite:'“Como está a sua vontade de comer? Sente fome na hora das refeições?”',nref:'“Quantas vezes o(a) senhor(a) come ao longo do dia, contando lanches?”',copos:'“Quantos copos o(a) senhor(a) bebe num dia, somando água, café, chá, suco e leite?”',prepara:'“Quem cozinha na sua casa? E quem faz as compras?”',alerg:'“Tem algum alimento que faz mal, que o(a) senhor(a) não come de jeito nenhum ou de que gosta muito?”',supl:'“Toma algum suplemento, vitamina, shake ou leite especial?”',evac:'“Quantas vezes por semana o(a) senhor(a) vai ao banheiro fazer cocô? Faz força, fica preso?”',bristol:'Mostre a figura da escala de Bristol e peça para apontar como costuma ser.',queixa:'“O que trouxe o(a) senhor(a) aqui hoje? O que mais incomoda em relação à alimentação?”',pesoant:'“Quanto o(a) senhor(a) pesava antes, quando se sentia bem? Faz quanto tempo?”'};
-const GHINT={bo:'“Como estão os dentes ou a dentadura? Dá para mastigar carne? Já engasgou ou tossiu comendo ou bebendo? A boca fica seca? A comida perdeu o gosto?”',gi:'“Depois de comer sente enjoo, azia, estufamento? Enche rápido? Como está o intestino?”',hid:'“Sente sede? A urina tem ficado escura? Tem ficado mais confuso(a) ou sonolento(a)?”',et:'“Nas últimas semanas, quanto do prato o(a) senhor(a) tem conseguido comer? Tudo, metade, menos da metade?” Pergunte também sobre diarreia crônica e doenças atuais.',soc:'“Mora com alguém? Consegue comprar e preparar a comida? O dinheiro dá para comprar o que precisa?”',mref:'“Quais refeições o(a) senhor(a) costuma fazer: café da manhã, lanche, almoço, café da tarde, janta, ceia?”'};
+const GHINT={dc:'“Algum médico já disse que o(a) senhor(a) tem pressão alta, diabetes, colesterol alto, problema no coração, nos rins ou nos ossos? Desde quando? Está controlado?”',bo:'“Como estão os dentes ou a dentadura? Dá para mastigar carne? Já engasgou ou tossiu comendo ou bebendo? A boca fica seca? A comida perdeu o gosto?”',gi:'“Depois de comer sente enjoo, azia, estufamento? Enche rápido? Como está o intestino?”',hid:'“Sente sede? A urina tem ficado escura? Tem ficado mais confuso(a) ou sonolento(a)?”',et:'“Nas últimas semanas, quanto do prato o(a) senhor(a) tem conseguido comer? Tudo, metade, menos da metade?” Pergunte também sobre diarreia crônica e doenças atuais.',soc:'“Mora com alguém? Consegue comprar e preparar a comida? O dinheiro dá para comprar o que precisa?”',mref:'“Quais refeições o(a) senhor(a) costuma fazer: café da manhã, lanche, almoço, café da tarde, janta, ceia?”'};
 const q=(name,text,o,auto)=>`<div class="q"><p>${text}${auto?`<span class="auto" id="au_${name}"></span>`:''}</p>${HINT[name]?`<p class="hint">${HINT[name]}</p>`:''}<div class="opts">${rgHTML(name,o)}</div></div>`;
 
 const MNA1=[
@@ -593,7 +601,7 @@ function resumo(){
  const id=[t('nome'),R.age!=null?R.age+' anos':'',R.sex?(R.sex==='M'?'masculino':'feminino'):''].filter(Boolean).join(', ');
  if(id)L.push(id);
  if(t('queixa'))L.push('Motivo: '+t('queixa'));
- if(t('doencas'))L.push('Comorbidades: '+t('doencas'));
+ {const dcl=lab('[id^=dc_]');if(dcl.length||t('doencas'))L.push('Comorbidades: '+[dcl.join(', '),t('doencas')].filter(Boolean).join('. '))}
  if(t('meds')||num('nmed')!=null)L.push(`Medicamentos${num('nmed')!=null?` (${num('nmed')}/dia)`:''}${t('meds')?': '+t('meds'):''}`);
  L.push('','ANTROPOMETRIA');
  const a=[];
@@ -924,6 +932,93 @@ const TOP={
  pratico:['Rotina, compras e apoio',['Refeições simples e nutritivas: ovo, feijão congelado em porções, legumes, frutas fáceis.','Cozinhar em maior quantidade e congelar porções individuais.','Fazer lista de compras e preferir alimentos da época.','Acionar a rede de apoio: família, vizinhos, CRAS, restaurantes populares e bancos de alimentos.','Cuidar da segurança: validade, armazenamento e uso do fogão.']],
  alcool:['Bebida alcoólica',['Reduzir ou evitar: o álcool interage com vários medicamentos e aumenta o risco de quedas.','O álcool pode substituir refeições e piorar o estado nutricional.']]
 };
+const DCAPP='idoso', DCKEYS=['hta', 'dm', 'dlp', 'obes', 'dcv', 'drc', 'dpoc', 'cancer', 'osteo', 'demencia', 'parkinson', 'hipot', 'esteatose', 'mental'];
+// ===== DCNT: botões, pré-avaliação e sugestões por doença =====
+const DCX={
+ hta:['Hipertensão arterial',
+  ['Pressão arterial na consulta e em casa; meta combinada com o médico','Sal de preparo, temperos prontos, caldos em cubo, embutidos e enlatados','Frutas, verduras e leguminosas no dia a dia (potássio)','Álcool, peso e cintura','Medicamentos: diuréticos pedem atenção à hidratação e ao potássio'],
+  ['Padrão alimentar DASH: frutas, verduras, legumes, laticínios com pouca gordura, leguminosas, castanhas e integrais.','Sal abaixo de 5 g por dia (cerca de 2 g de sódio), somando todos os alimentos (OMS).','Temperar com alho, cebola, ervas e limão; evitar caldos em cubo, temperos prontos, embutidos e enlatados.','Ler o sódio no rótulo e evitar produtos com a lupa “alto em sódio”.','Perder peso, se houver excesso, e fazer atividade física regular ajudam a baixar a pressão.','Limitar o álcool.','Com doença renal ou diurético poupador de potássio, ajustar o potássio com a equipe.']],
+ dm:['Diabetes',
+  ['Hemoglobina glicada e glicemias recentes; meta individual definida com a equipe','Medicamentos: insulina e sulfonilureias têm risco de hipoglicemia; metformina por muito tempo pede atenção à vitamina B12','Episódios de hipoglicemia e como costuma tratar','Horários das refeições e se pula refeições','Complicações (rins, olhos, pés) mudam a conduta'],
+  ['Refeições em horários regulares, sem pular, com o carboidrato distribuído ao longo do dia.','Método do prato: metade de verduras e legumes, um quarto de proteína e um quarto de carboidrato, de preferência integral ou leguminosa.','Preferir a fruta inteira ao suco e combinar o carboidrato com fibra e proteína.','Evitar açúcar e bebidas açucaradas; adoçantes podem ser usados com moderação.','Quem usa insulina em doses ajustáveis se beneficia da contagem de carboidratos.','Hipoglicemia (abaixo de 70 mg/dL): 15 g de carboidrato rápido, como meio copo de suco ou 1 colher de sopa de açúcar, e medir de novo em 15 minutos.','Se houver excesso de peso, perder 5 a 10% melhora o controle.']],
+ predm:['Pré-diabetes ou resistência à insulina',
+  ['Glicemia de jejum e hemoglobina glicada','Cintura e peso','Histórico familiar de diabetes','Atividade física semanal','Açúcar, bebidas açucaradas e farinhas refinadas'],
+  ['Perder 5 a 7% do peso e fazer 150 minutos de atividade física por semana reduz em cerca de metade o risco de evoluir para diabetes.','Trocar bebidas açucaradas por água e reduzir doces e farinhas refinadas.','Aumentar fibras: feijão, verduras, frutas inteiras e integrais.','Refeições regulares, sem longos jejuns seguidos de grandes refeições.','Repetir os exames conforme a orientação médica.']],
+ dlp:['Dislipidemia',
+  ['Colesterol total, LDL, HDL e triglicerídeos, com a data','Uso de estatina ou outro remédio para colesterol','Gordura saturada e trans: carnes gordas, embutidos, frituras, manteiga, biscoitos','Açúcar, farinhas refinadas e álcool (sobem os triglicerídeos)','Fibras e peixes na rotina'],
+  ['Reduzir gordura saturada (carnes gordas, pele de frango, embutidos, manteiga, queijos amarelos) e evitar gordura trans.','Preferir azeite e óleos vegetais, e castanhas e abacate em porções moderadas.','Peixe pelo menos 2 vezes por semana.','Aumentar fibras solúveis: aveia, feijão, maçã e laranja com bagaço.','Triglicerídeos altos: cortar açúcar, bebidas açucaradas e álcool e reduzir farinhas refinadas.','Atividade física regular e perda de peso, se houver excesso.']],
+ obes:['Obesidade',
+  ['IMC, cintura e, se possível, composição corporal','Histórico de peso: maior e menor peso, dietas anteriores, efeito sanfona','Comportamento alimentar: compulsão, comer emocional, beliscos','Sono, atividade física e medicamentos que favorecem ganho de peso (corticoide, alguns antidepressivos e antipsicóticos)','Doenças associadas: pressão, glicemia, lipídios, esteatose, apneia'],
+  ['Meta inicial de perder 5 a 10% do peso em 3 a 6 meses.','Déficit moderado, de cerca de 500 kcal por dia, sem dietas muito restritivas.','Proteína em todas as refeições e verduras e legumes em volume, para dar saciedade.','Reduzir ultraprocessados, bebidas açucaradas e álcool.','Atividade física aeróbica e de força.','Acompanhamento frequente e sem culpa; considerar equipe multiprofissional e tratamento medicamentoso quando indicado.']],
+ dcv:['Doença cardiovascular (infarto, AVC, insuficiência cardíaca)',
+  ['Qual evento, quando, e medicamentos (anticoagulante, estatina, diurético)','Varfarina: consumo de verduras verde-escuras (vitamina K)','Insuficiência cardíaca: inchaço, falta de ar, restrição de líquidos indicada e perda de peso sem querer','Pressão, lipídios e glicemia'],
+  ['Padrão alimentar mediterrâneo ou DASH: frutas, verduras, integrais, leguminosas, peixes, azeite e castanhas.','Reduzir sódio, gordura saturada, açúcar e ultraprocessados.','Varfarina: manter as verduras verde-escuras em quantidade constante ao longo da semana, sem cortá-las.','Insuficiência cardíaca: seguir a restrição de sódio e de líquidos definida pela equipe e pesar-se todos os dias; ganho rápido de peso pode ser retenção de líquido.','Parar de fumar e evitar álcool.']],
+ drc:['Doença renal crônica',
+  ['Estágio (taxa de filtração), se faz diálise, creatinina, ureia, potássio, fósforo e albuminúria','Diabetes e pressão associados','Inchaço e ganho de peso entre as sessões de diálise','Suplementos, chás e anti-inflamatórios em uso','Proteína do recordatório em g/kg'],
+  ['Proteína ajustada ao estágio: sem diálise, em geral 0,55 a 0,6 g/kg/dia (0,6 a 0,8 com diabetes); em diálise, 1,0 a 1,2 g/kg/dia (KDOQI 2020).','Sódio abaixo de 2,3 g por dia.','Restringir potássio e fósforo só se os exames estiverem altos; preferir alimentos frescos aos ultraprocessados, que têm aditivos de fósforo.','Líquidos conforme a urina e a orientação da equipe, principalmente em diálise.','Combinar com o nefrologista antes de qualquer suplemento.']],
+ dpoc:['DPOC ou doença respiratória crônica',
+  ['Perda de peso e de massa muscular','Falta de ar ao comer e saciedade precoce','Uso de corticoide (glicemia e ossos)','Energia e proteína do recordatório'],
+  ['Refeições menores e mais frequentes, com alimentos de mais energia e proteína.','Descansar antes de comer e comer sentado, devagar.','Proteína de cerca de 1,2 a 1,5 g/kg/dia quando há desnutrição, com exercício orientado pela fisioterapia.','Evitar alimentos que causam gases e estufamento.','Suplemento nutricional oral se a ingestão não alcançar a meta.']],
+ cancer:['Câncer',
+  ['Tipo, estágio e tratamento atual (cirurgia, quimioterapia, radioterapia)','Perda de peso e de apetite; triagem e GLIM','Sintomas que atrapalham comer: náusea, feridas na boca, alteração de paladar, diarreia','Suplementos ou dietas alternativas em uso'],
+  ['Durante o tratamento, priorizar energia e proteína: cerca de 25 a 30 kcal/kg e 1,0 a 1,5 g/kg de proteína por dia (ESPEN).','Fracionar e adaptar consistência, temperatura e sabores aos sintomas.','Suplemento nutricional oral se a ingestão não alcançar a meta.','Evitar dietas restritivas sem evidência.','Depois do tratamento: alimentação baseada em alimentos in natura, peso adequado, pouca carne processada e evitar álcool.']],
+ osteo:['Osteoporose',
+  ['Cálcio da alimentação','Vitamina D (exame) e exposição ao sol','Quedas no último ano','Uso de corticoide','Café, álcool e tabagismo'],
+  ['Cálcio de 1.000 a 1.200 mg por dia, de preferência dos alimentos: leite, iogurte e queijo.','Vitamina D: exposição solar segura e suplementação conforme exame e prescrição.','Proteína adequada em todas as refeições.','Exercício de força e de equilíbrio para prevenir quedas.','Moderar sal, café e álcool; não fumar.']],
+ esteatose:['Esteatose hepática (gordura no fígado)',
+  ['Enzimas do fígado (TGO, TGP, GGT) e exame de imagem','Consumo de álcool','Peso, cintura, glicemia e lipídios','Bebidas açucaradas e ultraprocessados'],
+  ['Se houver excesso de peso, perder 7 a 10% melhora a gordura e a inflamação do fígado.','Cortar bebidas açucaradas e reduzir açúcar adicionado.','Padrão mediterrâneo: verduras, legumes, integrais, peixes, azeite e castanhas.','Evitar álcool.','Atividade física regular ajuda mesmo sem grande perda de peso.']],
+ hipot:['Hipotireoidismo',
+  ['TSH recente','Horário e forma de tomar a levotiroxina','Peso, cansaço e intestino'],
+  ['Tomar a levotiroxina em jejum, 30 a 60 minutos antes do café da manhã, só com água.','Deixar cerca de 4 horas de intervalo para suplementos de cálcio ou ferro.','Não é preciso excluir couve, brócolis ou soja do dia a dia.','Atenção à constipação e ao peso.']],
+ gota:['Gota ou ácido úrico alto',
+  ['Ácido úrico e frequência das crises','Cerveja, destilados e bebidas açucaradas','Peso e uso de diuréticos'],
+  ['Moderar carnes vermelhas, miúdos e frutos do mar.','Evitar cerveja, destilados e bebidas com açúcar ou xarope de frutose.','Laticínios com pouca gordura podem ajudar.','Beber água ao longo do dia.','Perder peso aos poucos; jejuns e dietas muito restritivas podem desencadear crise.']],
+ mental:['Depressão ou ansiedade',
+  ['Mudança de apetite e de peso','Medicamentos (ganho de peso, boca seca, intestino)','Sono, álcool e comer emocional','Acompanhamento com psicologia ou psiquiatria'],
+  ['Manter uma rotina de refeições regulares.','Padrão alimentar tipo mediterrâneo está associado a menos sintomas depressivos.','Evitar excesso de álcool e de cafeína.','Acolher o comer emocional sem culpa e buscar outras formas de lidar com as emoções.','Trabalhar em conjunto com psicologia e psiquiatria.']],
+ demencia:['Demência ou Alzheimer',
+  ['Perda de peso e quem oferece as refeições','Esquecimento de comer ou de que já comeu','Dificuldade para engolir ou para usar talheres','Hidratação'],
+  ['Rotina de horários, ambiente calmo e sem distrações nas refeições.','Alimentos fáceis de pegar com a mão quando os talheres ficam difíceis.','Supervisionar e oferecer as refeições, com as preferências da pessoa.','Oferecer água ao longo do dia.','Pesar regularmente; suplemento nutricional oral se houver perda de peso.']],
+ parkinson:['Doença de Parkinson',
+  ['Horário da levodopa em relação às refeições','Constipação','Dificuldade para engolir e tremor ao comer','Perda de peso'],
+  ['Tomar a levodopa cerca de 30 minutos antes das refeições; se houver flutuação do efeito, avaliar com a equipe a distribuição da proteína ao longo do dia, sem cortá-la.','Fibras e água para o intestino.','Adaptar a consistência e os utensílios conforme a fonoaudiologia e a terapia ocupacional.','Acompanhar o peso.']]
+};
+const DCIDOSO={obes:'No idoso, a prioridade é preservar músculo: perder peso só com proteína adequada e exercício (ESPEN).',dm:'No idoso frágil, metas menos rígidas e sem restrições que levem à perda de peso.'};
+for(const k of DCKEYS)TOP['dc_'+k]=[DCX[k][0],(DCAPP==='idoso'&&DCIDOSO[k]?[DCIDOSO[k]]:[]).concat(DCX[k][2])];
+const gnum=id=>{const e=document.getElementById(id);if(!e)return null;const x=parseFloat((e.value||'').replace(',','.'));return isFinite(x)?x:null};
+function dcDin(k){
+ const T=RC&&RC.n?RC.t:null, P=R.peso, d=[], e=T?(T.kcal||1):1, M=R.met||{};
+ const imc=()=>R.imc!=null&&d.push([R.imc>=25||R.imc<18.5?'m':'k',`IMC ${fmt(R.imc)} kg/m²${R.ic?': '+R.ic[0][0].toLowerCase()+R.ic[0].slice(1):''}`]);
+ const cint=()=>R.cint!=null&&R.ci&&d.push([R.ci[1],`Cintura ${fmt(R.cint)} cm: ${R.ci[0]}`]);
+ const na=()=>T&&d.push([T.na>2000?'w':'k',`Sódio dos alimentos no recordatório: ${fmt(T.na,0)} mg, sem o sal de preparo`]);
+ const pa=()=>M.pa&&d.push([M.pa[1],`Pressão ${M.pas}/${M.pad} mmHg: ${M.pa[0].toLowerCase()}`]);
+ const gli=()=>{if(M.cgl)d.push([M.cgl[1],`Glicemia de jejum ${fmt(M.gl,0)} mg/dL: ${M.cgl[0]}`]);if(M.ca1)d.push([M.ca1[1],`Hemoglobina glicada ${fmt(M.a1c)}%: ${M.ca1[0]}`])};
+ const perda=()=>R.pk!=null&&R.pk>0&&d.push([R.pc?R.pc[1]:'m',`Perda de ${fmt(R.pk)} kg (${fmt(R.pp)}%)${R.pc?': '+R.pc[0]:''}`]);
+ const ing=()=>{if(T&&R.nec&&R.nec.kcal){const p=T.kcal/R.nec.kcal*100;d.push([p<75?'w':p<90?'m':'k',`Recordatório: ${fmt(T.kcal,0)} kcal, ${fmt(p,0)}% da meta`])}if(T&&P)d.push([T.ptn/P<1?'m':'k',`Proteína no recordatório: ${fmt(T.ptn/P,2)} g/kg`])};
+ const alc=()=>{const a=gnum('alc');if(a!=null)d.push([a>0?'m':'k',`Álcool: ${fmt(a,0)} doses por semana`]);else if(document.getElementById('soc_alcool')&&ck('soc_alcool'))d.push(['m','Consumo de álcool marcado no contexto'])};
+ if(k==='hta'){pa();na();imc();alc()}
+ else if(k==='dm'||k==='predm'){gli();if(T){const c=T.cho*4/e;d.push([c>.6?'m':'k',`Carboidrato no recordatório: ${fmt(c*100,0)}% das calorias; fibra ${fmt(T.fib,0)} g`]);const miss=RC.meals.filter(m=>['r1','r3','r5'].includes(m.mid)&&!m.has).map(m=>m.ml.toLowerCase());if(miss.length)d.push(['m','Refeição principal sem registro: '+miss.join(', ')])}imc();cint()}
+ else if(k==='dlp'){const l=['ct','ldl','hdl','tg'].map(x=>gnum(x)!=null?`${x==='ct'?'CT':x.toUpperCase()} ${fmt(gnum(x),0)}`:'').filter(Boolean);if(l.length)d.push([(gnum('tg')??0)>=150||(gnum('ldl')??0)>=130?'m':'',`Lipídios: ${l.join(' · ')} mg/dL`]);if(T)d.push([T.lip*9/e>.35?'m':'k',`Gordura no recordatório: ${fmt(T.lip*9/e*100,0)}% das calorias; fibra ${fmt(T.fib,0)} g`]);cint()}
+ else if(k==='obes'){imc();cint();if(T&&R.nec&&R.nec.kcal)d.push(['',`Recordatório: ${fmt(T.kcal,0)} kcal (meta ${fmt(R.nec.kcal,0)} kcal)`])}
+ else if(k==='dcv'){pa();na();if(T)d.push([T.lip*9/e>.35?'m':'k',`Gordura: ${fmt(T.lip*9/e*100,0)}% das calorias`]);imc()}
+ else if(k==='drc'){if(T&&P)d.push(['',`Proteína no recordatório: ${fmt(T.ptn,0)} g, ${fmt(T.ptn/P,2)} g/kg`]);na();pa();if(rv('edema')==='1')d.push(['m','Edema presente'])}
+ else if(k==='dpoc'||k==='cancer'){perda();imc();ing();if(R.glim&&R.glim.dx)d.push(['w',`GLIM: desnutrição ${R.glim.grave?'grave':'moderada'}`])}
+ else if(k==='osteo'){if(T){const m=RC.meta&&RC.meta.ca||1000;d.push([T.ca<m*.8?'m':'k',`Cálcio no recordatório: ${fmt(T.ca,0)} mg (meta ${m} mg)`])}imc();alc()}
+ else if(k==='esteatose'){imc();cint();alc();gli()}
+ else if(k==='gota'){alc();imc()}
+ else if(k==='mental'){const ap=document.getElementById('apetite');if(ap&&ap.value)d.push([ap.value==='Preservado'?'k':'m','Apetite '+ap.value.toLowerCase()]);perda()}
+ else if(k==='demencia'||k==='parkinson'){perda();if(R.mna&&R.mna.a1)d.push([R.mna.a1<6?'':R.mna.c1[1],`MNA triagem: ${fmt(R.mna.s1,0)}/14`]);if(k==='parkinson'&&ck('gi_const'))d.push(['m','Constipação marcada nos sintomas'])}
+ return d.filter(Boolean)}
+function dcHook(S){
+ const sel=DCKEYS.filter(k=>ck('dc_'+k));
+ sel.forEach(k=>S.add('dc_'+k));
+ const dup={hta:['sodio'],dm:['diabetes'],predm:['diabetes'],drc:['renal'],dlp:['dislipidemia','gorduras'],osteo:['calcio'],obes:['peso','emagrecimento']};
+ sel.forEach(k=>(dup[k]||[]).forEach(g=>S.delete(g)));
+ $('dcnt').innerHTML=sel.length?`<div class="tops">${sel.map(k=>{const [ti,pre]=DCX[k], din=dcDin(k), sug=TOP['dc_'+k][1];
+  return `<article class="top dcard"><h4>${ti}</h4><p class="dsub">Pré-avaliação</p>${din.length?`<ul class="dl">${din.map(([c,t])=>`<li class="${c}">${t}</li>`).join('')}</ul>`:''}<ul>${pre.map(x=>`<li>${x}</li>`).join('')}</ul><p class="dsub">Sugestões nutricionais</p><ul>${sug.map(x=>`<li>${x}</li>`).join('')}</ul><button type="button" class="sec addc" data-t="dc_${k}">Adicionar à conduta</button></article>`}).join('')}</div>`:'';
+}
+
 let SUG=[];
 function dicas(){
  const D=[], S=new Set(), T=RC&&RC.n?RC.t:null, nec=R.nec;
@@ -1000,7 +1095,7 @@ function dicas(){
  if(ck('soc_sozinho')||ck('soc_ajuda')||ck('soc_renda'))S.add('pratico');
  if(ck('soc_alcool'))S.add('alcool');
  $('dicas').innerHTML=D.length?`<ul class="dl">${D.map(([c,t,top])=>`<li class="${c}">${t}${top?` <a href="#ori-${top}" class="tl">ver orientação</a>`:''}</li>`).join('')}</ul>`:'<p class="note">Preencha o recordatório e a frequência de consumo para ver a análise.</p>';
- SUG=[...S];
+ dcHook(S);SUG=[...S];
  const card=(k,open)=>{const [ti,b]=TOP[k];return `<article class="top" id="ori-${k}"><h4>${ti}</h4><ul>${b.map(x=>`<li>${x}</li>`).join('')}</ul><button type="button" class="sec addc" data-t="${k}">Adicionar à conduta</button></article>`};
  $('oriSug').innerHTML=SUG.length?`<div class="tops">${SUG.map(k=>card(k)).join('')}</div>`:'<p class="note">Nenhum tema sugerido ainda. Eles aparecem conforme você preenche antropometria, recordatório, frequência e sintomas.</p>';
  if(!$('oriAll').dataset.ok){$('oriAll').innerHTML=`<div class="tops">${Object.keys(TOP).map(k=>card(k).replace(`id="ori-${k}"`,'')).join('')}</div>`;$('oriAll').dataset.ok=1}
