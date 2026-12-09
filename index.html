@@ -337,7 +337,8 @@ header.top{padding-bottom:24px}
   <p class="sub">Gerado a partir do que foi preenchido. Pode editar antes de copiar.</p>
   <textarea id="resumo"></textarea>
   <div class="btns">
-    <button type="button" id="copiar">Copiar resumo</button>
+    <button type="button" id="pdf">Gerar PDF</button>
+    <button type="button" class="sec" id="copiar">Copiar resumo</button>
     <button type="button" class="sec" id="regerar">Atualizar resumo</button>
     <button type="button" class="danger" id="limpar">Limpar tudo</button>
   </div>
@@ -367,6 +368,7 @@ header.top{padding-bottom:24px}
 </div>
 </main>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -1024,6 +1026,49 @@ document.addEventListener('click',e=>{
  const el=document.getElementById(h);if(el){const sec=el.closest('section');if(sec){e.preventDefault();showTab(sec.id,el)}}});
 let t0='s-id';try{t0=localStorage.getItem('anx-tab')||t0}catch(e){}
 showTab(t0);
+// ===== PDF =====
+function gerarPDF(){
+ const msg=$('msg');
+ if(!$('resumo').value.trim())resumo();
+ if(!window.jspdf||!window.jspdf.jsPDF){msg.textContent='Não consegui carregar o gerador de PDF. Abra o app com internet uma vez e tente de novo.';return}
+ try{
+  const {jsPDF}=window.jspdf, doc=new jsPDF({unit:'mm',format:'a4'});
+  const W=210,H=297,M=16,TW=W-2*M;
+  const clean=t=>t.replace(/≥/g,'>=').replace(/≤/g,'<=').replace(/≈/g,'~').replace(/→/g,'->').replace(/←/g,'<-').replace(/[^\x00-\xFF—–“”‘’•…·]/g,'');
+  const nome=$('nome').value.trim(), dt=$('data').value?$('data').value.split('-').reverse().join('/'):'';
+  doc.setFillColor(61,30,59);doc.rect(0,0,W,30,'F');
+  doc.setTextColor(255,247,234);doc.setFont('helvetica','bold');doc.setFontSize(17);doc.text('Anamnese Nutricional do Idoso',M,14);
+  doc.setFont('helvetica','normal');doc.setFontSize(10.5);doc.text(clean([nome||'Paciente',dt?'Consulta em '+dt:''].filter(Boolean).join('  ·  ')),M,22);
+  doc.setFillColor(246,190,93);doc.rect(0,30,W,1.6,'F');
+  let y=42;
+  const need=h=>{if(y+h>H-18){doc.addPage();y=20}};
+  const lines=$('resumo').value.split('\n');
+  lines.forEach((ln,i)=>{
+   if(i===0&&/^ANAMNESE/.test(ln))return;
+   if(!ln.trim()){y+=2.5;return}
+   const lt=ln.trim(), head=!/^- /.test(lt)&&((/^[A-ZÁÉÍÓÚÂÊÔÃÕÇ ]{4,}/.test(lt)&&/^[A-ZÁÉÍÓÚÂÊÔÃÕÇ0-9 ()\-–—:,/.]+$/.test(lt))||/^NECESSIDADES/.test(lt));
+   const lead=ln.match(/^(DIAGNÓSTICO NUTRICIONAL|CONDUTA|ALERTAS):\s*(.*)$/);
+   if(head||lead){need(12);y+=3;doc.setFont('helvetica','bold');doc.setFontSize(11.5);doc.setTextColor(61,30,59);
+    doc.text(clean(lead?lead[1]:ln.trim()),M,y);doc.setDrawColor(234,208,168);doc.setLineWidth(.4);doc.line(M,y+1.8,W-M,y+1.8);y+=7;
+    if(lead&&lead[2])body(lead[2],0);return}
+   const ind=/^\s{2,}/.test(ln)?6:0;body(ln.trim(),ind);
+  });
+  function body(t,ind){doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(40,28,38);
+   const bullet=/^- /.test(t), txt=clean(bullet?t.slice(2):t), x=M+ind+(bullet?4:0);
+   const parts=doc.splitTextToSize(txt,TW-ind-(bullet?4:0));
+   parts.forEach((p,k)=>{need(5.2);if(bullet&&k===0){doc.setFillColor(202,47,20);doc.circle(M+ind+1.2,y-1.2,.75,'F')}doc.text(p,x,y);y+=4.9})}
+  const n=doc.getNumberOfPages();
+  for(let p=1;p<=n;p++){doc.setPage(p);doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(100,80,95);
+   doc.text('Ferramenta de apoio; não substitui o julgamento clínico. Referências: BRASPEN, ESPEN, GLIM, MNA, TACO.',M,H-9);
+   doc.text(`${p}/${n}`,W-M,H-9,{align:'right'})}
+  const slug=(nome||'paciente').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+  const fn=`anamnese-${slug}-${($('data').value||today())}.pdf`;
+  doc.save(fn);
+  msg.textContent=`PDF gerado: ${fn}. Confira a pasta de downloads.`;
+ }catch(e){msg.textContent='Erro ao gerar o PDF: '+e.message}
+}
+$('pdf').addEventListener('click',gerarPDF);
+
 const KEY='anamnese-nutri-idoso-v1';
 function save(){try{const d={};document.querySelectorAll('#f input,#f select,#f textarea').forEach(e=>{if(e.id==='resumo'||(!e.id&&!e.name))return;if(e.type==='radio'){if(e.checked)d['r:'+e.name]=e.value}else if(e.type==='checkbox')d['c:'+e.id]=e.checked;else d[e.id]=e.value});d.__ov=OV;localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}}
 function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'{}');for(const k in d){if(k==='__ov'){OV=d[k]||{};continue}if(k.startsWith('r:')){const e=document.querySelector(`input[name="${k.slice(2)}"][value="${d[k]}"]`);if(e)e.checked=true}else if(k.startsWith('c:')){const e=$(k.slice(2));if(e)e.checked=d[k]}else if($(k))$(k).value=d[k]}}catch(e){}}
