@@ -190,6 +190,9 @@ article.dcard ul{flex:none}article.dcard ul.dl{padding-left:0;margin:0 0 6px}art
 /* ===== Abas ===== */
 .hwrap{grid-template-columns:minmax(0,1fr)}
 header.top{padding-bottom:24px}
+.cact{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+.pk{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;cursor:pointer;min-height:40px}
+.pk input{width:18px;height:18px;accent-color:var(--berinjela)}
 .content section{display:none}
 .content section.on{display:block;animation:ab .25s ease}
 @keyframes ab{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
@@ -379,6 +382,16 @@ a.home{display:inline-flex;align-items:center;gap:6px;min-height:34px;margin-top
   <p class="sub">Temas sugeridos a partir do que foi preenchido, com os tópicos para explicar ao paciente. “Adicionar à conduta” leva o texto para o campo de conduta e para o resumo.</p>
   <div id="oriSug"></div>
   <details class="all"><summary>Ver todos os temas</summary><div id="oriAll"></div></details>
+  <h3>Para entregar ao paciente</h3>
+  <p class="note">Marque “Entregar ao paciente” nos temas acima. O PDF sai em linguagem simples e letra grande, com a meta de água, os temas marcados, seus recados e o retorno.</p>
+  <div class="grid">
+    <label class="f">Meta de água (litros por dia)<small>Vazio = valor calculado. Ajuste se houver restrição de líquidos</small><input type="text" inputmode="decimal" id="aguameta"></label>
+    <label class="f">Retorno<small>Data ou prazo</small><input type="text" id="retorno" placeholder="ex.: 10/01/2027 ou em 30 dias"></label>
+    <label class="f">Profissional<small>Nome e CRN</small><input type="text" id="profissional"></label>
+  </div>
+  <label class="f mt">Recados para o paciente<small>Um por linha, em palavras simples</small><textarea id="recado"></textarea></label>
+  <div class="btns"><button type="button" id="pdfpac">PDF para o paciente</button></div>
+  <p class="note" id="msgpac" aria-live="polite"></p>
 </section>
 
 <section id="s-res">
@@ -386,7 +399,8 @@ a.home{display:inline-flex;align-items:center;gap:6px;min-height:34px;margin-top
   <p class="sub">Gerado a partir do que foi preenchido. Pode editar antes de copiar.</p>
   <textarea id="resumo"></textarea>
   <div class="btns">
-    <button type="button" id="pdf">Gerar PDF</button>
+    <button type="button" id="pdf">PDF do resumo (técnico)</button>
+    <button type="button" id="pdfpac2">PDF para o paciente</button>
     <button type="button" class="sec" id="copiar">Copiar resumo</button>
     <button type="button" class="sec" id="regerar">Atualizar resumo</button>
     <button type="button" class="danger" id="limpar">Limpar tudo</button>
@@ -1272,7 +1286,8 @@ function dicas(){
  if(ck('soc_alcool'))S.add('alcool');
  $('dicas').innerHTML=D.length?`<ul class="dl">${D.map(([c,t,top])=>`<li class="${c}">${t}${top?` <a href="#ori-${top}" class="tl">ver orientação</a>`:''}</li>`).join('')}</ul>`:'<p class="note">Preencha o recordatório e a frequência de consumo para ver a análise.</p>';
  dcHook(S);SUG=[...S];
- const card=(k,open)=>{const [ti,b]=TOP[k];return `<article class="top" id="ori-${k}"><h4>${ti}</h4><ul>${b.map(x=>`<li>${x}</li>`).join('')}</ul><button type="button" class="sec addc" data-t="${k}">Adicionar à conduta</button></article>`};
+ setTimeout(()=>document.querySelectorAll('.pacsel').forEach(c=>c.checked=pacOn(c.dataset.t)));
+ const card=(k,open)=>{const [ti,b]=TOP[k];return `<article class="top" id="ori-${k}"><h4>${ti}</h4><ul>${b.map(x=>`<li>${x}</li>`).join('')}</ul><div class="cact"><button type="button" class="sec addc" data-t="${k}">Adicionar à conduta</button><label class="pk"><input type="checkbox" class="pacsel" data-t="${k}"${pacOn(k)?' checked':''}> Entregar ao paciente</label></div></article>`};
  $('oriSug').innerHTML=SUG.length?`<div class="tops">${SUG.map(k=>card(k)).join('')}</div>`:'<p class="note">Nenhum tema sugerido ainda. Eles aparecem conforme você preenche antropometria, recordatório, frequência e sintomas.</p>';
  if(!$('oriAll').dataset.ok){$('oriAll').innerHTML=`<div class="tops">${Object.keys(TOP).map(k=>card(k).replace(`id="ori-${k}"`,'')).join('')}</div>`;$('oriAll').dataset.ok=1}
 }
@@ -1345,20 +1360,113 @@ function gerarPDF(){
 }
 $('pdf').addEventListener('click',gerarPDF);
 
+// ===== PDF do paciente =====
+const PAC={
+ proteina:['Coma uma fonte de proteína em todas as refeições: ovo, leite, iogurte, queijo, feijão, frango, carne ou peixe.','No café da manhã, inclua ovo, leite, iogurte ou queijo.','Arroz com feijão todo dia é uma ótima combinação.','Dá para colocar leite em pó, ovo ou queijo em mingaus, sopas e purês.'],
+ desnutricao:['Faça 5 a 6 refeições pequenas por dia, em vez de poucas refeições grandes.','Coloque um fio de azeite no prato e queijo ralado ou ovo nas sopas e purês.','Coma primeiro a comida e beba depois da refeição.','Se puder, pese-se uma vez por mês e traga o resultado no retorno.'],
+ sarcopenia:['Faça exercícios de força com orientação de um profissional, 2 a 3 vezes por semana.','Caminhe todos os dias, dentro do que você consegue.','Coma proteína em todas as refeições.','Evite passar muito tempo parado.'],
+ frutas:['Coma pelo menos 3 frutas por dia.','Coloque verduras e legumes no almoço e no jantar.','Prefira a fruta inteira em vez do suco.','Varie as cores no prato.'],
+ calcio:['Consuma leite, iogurte ou queijo 3 vezes por dia.','Couve e brócolis também ajudam os ossos.','Tome sol com cuidado, no começo da manhã ou no fim da tarde.'],
+ hidratacao:['Beba água mesmo sem sentir sede.','Deixe uma garrafa de água sempre à vista.','Tome um copo de água em cada refeição e entre elas.','Chá, suco, leite e sopa também contam.','Se a urina ficar escura, beba mais água.'],
+ fibras:['Coma frutas com casca e bagaço, verduras, feijão e aveia.','Beba mais água junto com as fibras.','Mamão, ameixa e laranja com bagaço ajudam o intestino.','Tente ir ao banheiro sempre no mesmo horário, depois das refeições.'],
+ diarreia:['Beba bastante líquido: soro de reidratação, água e água de coco.','Prefira arroz, batata, banana, maçã sem casca e frango cozido.','Evite frituras e doces por alguns dias.','Procure atendimento se tiver sangue nas fezes, febre ou se durar mais de 2 dias.'],
+ disfagia:['Coma bem sentado, com as costas retas, devagar e em pequenas porções.','Continue sentado por 30 minutos depois de comer.','Siga a consistência de comida e de líquidos que o fonoaudiólogo orientar.','Escove os dentes e limpe a boca depois de comer.'],
+ mastigacao:['Procure o dentista para avaliar os dentes e a dentadura.','Prefira carne moída, desfiada ou ensopada, legumes cozidos e frutas macias.','Corte a comida em pedaços pequenos e use molhos e caldos.'],
+ paladar:['Use alho, cebola, ervas e limão para dar sabor.','Beba água em pequenos goles ao longo do dia.','Limpe a boca e a língua antes de comer.','Balas ou chicletes sem açúcar ajudam na boca seca.'],
+ apetite:['Coma pequenas porções, várias vezes ao dia.','Coma acompanhado sempre que puder.','Prefira os alimentos de que você mais gosta.','Se tiver enjoo, prefira alimentos frios e evite cheiros fortes e frituras.'],
+ refluxo:['Faça refeições menores.','Espere 2 a 3 horas depois de comer para se deitar.','Eleve a cabeceira da cama.','Observe o que piora a azia e conte no retorno.'],
+ peso:['Não faça dietas por conta própria.','Diminua refrigerante, doces, frituras e salgadinhos.','Mantenha a proteína nas refeições e se movimente todos os dias.'],
+ ultraprocessados:['Prefira comida feita em casa.','Evite salsicha, presunto, mortadela, biscoito recheado, refrigerante e macarrão instantâneo.','Coma com calma, sem televisão ou celular.'],
+ acucar:['Diminua aos poucos o açúcar do café e do chá.','Troque refrigerante e suco de caixinha por água.','Prefira fruta como sobremesa.'],
+ gorduras:['Prefira comida assada, cozida ou grelhada.','Use pouco óleo.','Coma peixe 2 vezes por semana.'],
+ sodio:['Use pouco sal: no máximo 1 colher de chá por dia, contando toda a comida.','Tempere com alho, cebola, ervas e limão.','Evite caldo em cubo, tempero pronto, embutidos e enlatados.','Tire o saleiro da mesa.'],
+ diabetes:['Não pule refeições.','Prefira feijão, verduras, frutas inteiras e alimentos integrais.','Evite açúcar e bebidas açucaradas.','Se sentir tremor, suor frio ou tontura: tome meio copo de suco ou 1 colher de sopa de açúcar e peça ajuda.'],
+ renal:['Siga as orientações do seu médico dos rins sobre proteína, sal e líquidos.'],
+ medicamentos:['Tome os remédios nos horários combinados.','Remédio de tireoide: tome em jejum, 30 a 60 minutos antes do café.','Se usa varfarina, coma verduras verdes todos os dias, sem cortar e sem exagerar.'],
+ pratico:['Cozinhe uma vez e congele em porções para outros dias.','Tenha em casa alimentos práticos: ovos, feijão congelado, frutas e legumes.','Peça ajuda à família ou ao CRAS quando precisar.'],
+ dc_hta:['Use pouco sal e tempere com alho, cebola, ervas e limão.','Evite caldo em cubo, tempero pronto, embutidos e enlatados.','Coma frutas, verduras e feijão todos os dias.','Tome o remédio da pressão todos os dias, mesmo se estiver se sentindo bem.'],
+ dc_dm:['Não pule refeições e coma em horários parecidos todos os dias.','Monte o prato: metade verduras e legumes, um pouco de carne ou ovo, um pouco de arroz ou feijão.','Prefira a fruta inteira ao suco e evite açúcar e refrigerante.','Se sentir tremor, suor frio ou tontura: tome meio copo de suco ou 1 colher de sopa de açúcar e peça ajuda.'],
+ dc_dlp:['Prefira comida assada, cozida ou grelhada e use pouco óleo.','Evite carne gorda, pele do frango, embutidos e frituras.','Coma aveia, feijão e frutas com bagaço, que ajudam a baixar o colesterol.','Coma peixe 2 vezes por semana, se puder.'],
+ dc_obes:['Não faça dietas por conta própria: o objetivo é perder peso devagar, sem perder músculo.','Coma proteína em todas as refeições e encha o prato de verduras e legumes.','Diminua refrigerante, doces, frituras e salgadinhos.','Movimente-se todos os dias, dentro do que você consegue.'],
+ dc_dcv:['Use pouco sal e evite frituras, embutidos e alimentos de pacote.','Prefira frutas, verduras, feijão, peixe e azeite.','Se usa varfarina, coma verduras verdes todos os dias, sem cortar e sem exagerar.','Se tiver inchaço ou falta de ar, siga a quantidade de líquido combinada e avise a equipe.'],
+ dc_drc:['Siga as orientações do seu médico dos rins sobre proteína, sal e líquidos.','Use pouco sal e prefira comida feita em casa.','Não tome chás, suplementos ou remédios para dor sem falar com a equipe.'],
+ dc_dpoc:['Faça refeições pequenas, várias vezes ao dia.','Descanse um pouco antes de comer.','Coma devagar e beba os líquidos depois da comida, para não encher a barriga.','Coma proteína em todas as refeições para não perder músculo.'],
+ dc_cancer:['Faça pequenas refeições, várias vezes ao dia, mesmo sem fome.','Coma proteína em todas as refeições: ovo, leite, iogurte, queijo, carne, frango, peixe ou feijão.','Se tiver enjoo, prefira alimentos frios e evite cheiros fortes.','Avise no retorno se perder peso ou tiver dificuldade para comer.'],
+ dc_osteo:['Consuma leite, iogurte ou queijo 3 vezes por dia.','Tome sol com cuidado, no começo da manhã ou no fim da tarde.','Caminhe e faça exercícios orientados para fortalecer ossos e músculos.','Cuide da casa para evitar quedas: boa luz, tapetes presos e corrimão.'],
+ dc_demencia:['Mantenha horários fixos para as refeições, em um lugar calmo.','Ofereça um prato de cada vez, com alimentos que a pessoa conhece e gosta.','Lembre a pessoa de beber água ao longo do dia.','Avise no retorno se ela perder peso ou recusar a comida.'],
+ dc_parkinson:['Tome o remédio do Parkinson nos horários certos, 30 a 60 minutos antes das refeições, ou como o médico orientou.','Coma frutas, verduras e beba água para o intestino funcionar.','Coma sentado, devagar e em pequenas porções.'],
+ dc_hipot:['Tome o remédio da tireoide em jejum, com água, 30 a 60 minutos antes do café.','Não tome junto com leite, cálcio, ferro ou café.','Tome todos os dias no mesmo horário.'],
+ dc_esteatose:['Diminua açúcar, doces, refrigerante e farinha branca.','Evite bebida alcoólica.','Prefira comida feita em casa, com frutas, verduras e feijão.','Movimente-se todos os dias.'],
+ dc_mental:['Faça as refeições em horários regulares, mesmo sem vontade.','Coma acompanhado sempre que puder.','Movimente-se e tome sol pela manhã.','Evite bebida alcoólica.'],
+ alcool:['Evite bebida alcoólica: ela atrapalha os remédios e aumenta o risco de quedas.']
+};
+let PACSEL={};
+const pacOn=k=>PACSEL[k]??SUG.includes(k);
+function aguaMeta(){const m=num('aguameta');if(m)return m;const n=R.nec;if(!n)return null;return (n.liqE??n.liq30)/1000}
+function gerarPDFpac(){
+ const msg=$('msgpac');if(!$('resumo').value.trim())resumo();
+ if(!window.jspdf||!window.jspdf.jsPDF){msg.textContent='Não consegui carregar o gerador de PDF. Abra o app com internet uma vez e tente de novo.';return}
+ try{
+  const {jsPDF}=window.jspdf, doc=new jsPDF({unit:'mm',format:'a4'});
+  const W=210,H=297,M=18,TW=W-2*M;
+  const clean=t=>t.replace(/≥/g,'>=').replace(/≤/g,'<=').replace(/≈/g,'~').replace(/[^\x00-\xFF—–“”‘’•…·]/g,'');
+  const nome=$('nome').value.trim(), first=nome.split(/\s+/)[0]||'', dt=$('data').value?$('data').value.split('-').reverse().join('/'):'';
+  let y=0;
+  const need=h=>{if(y+h>H-22){doc.addPage();y=22}};
+  doc.setFillColor(61,30,59);doc.rect(0,0,W,36,'F');doc.setFillColor(246,190,93);doc.rect(0,36,W,2,'F');
+  doc.setTextColor(255,247,234);doc.setFont('helvetica','bold');doc.setFontSize(22);doc.text(clean(first?`${first}, suas orientações`:'Suas orientações'),M,17);
+  doc.setFont('helvetica','normal');doc.setFontSize(13);doc.text(clean(['Alimentação e cuidados para casa',dt].filter(Boolean).join('  ·  ')),M,27);
+  y=50;
+  const h2=t=>{need(16);doc.setFont('helvetica','bold');doc.setFontSize(17);doc.setTextColor(61,30,59);doc.text(clean(t),M,y);doc.setDrawColor(234,208,168);doc.setLineWidth(.5);doc.line(M,y+2.5,W-M,y+2.5);y+=11};
+  const li=t=>{doc.setFont('helvetica','normal');doc.setFontSize(13.5);doc.setTextColor(40,28,38);const ps=doc.splitTextToSize(clean(t),TW-7);
+   ps.forEach((p,k)=>{need(7.2);if(k===0){doc.setFillColor(202,47,20);doc.circle(M+1.6,y-1.7,1.1,'F')}doc.text(p,M+7,y);y+=6.6});y+=1.8};
+  // água
+  const L=aguaMeta();
+  if(L){const copos=Math.round(L*1000/200);
+   h2('Água');
+   doc.setFillColor(253,231,199);doc.roundedRect(M,y-5,TW,30,4,4,'F');
+   doc.setFont('helvetica','bold');doc.setFontSize(26);doc.setTextColor(61,30,59);doc.text(`${fmt(L)} litros por dia`,M+6,y+6);
+   doc.setFont('helvetica','normal');doc.setFontSize(14);doc.text(`São cerca de ${copos} copos de 200 ml. Marque cada copo que beber:`,M+6,y+15);
+   const r=3.6,gap=(TW-12)/Math.max(copos,1);for(let i=0;i<copos;i++){doc.setDrawColor(61,30,59);doc.setLineWidth(.5);doc.circle(M+6+r+i*Math.min(gap,11),y+21,r,'S')}
+   y+=34;li('Beba um pouco ao longo do dia todo, sem esperar a sede. Água, chá, suco, leite e sopa contam.')}
+  // temas
+  const ks=Object.keys(PAC).filter(pacOn);
+  ks.forEach(k=>{h2(TOP[k][0]);PAC[k].forEach(li);y+=2});
+  // recados
+  const rec=$('recado').value.split('\n').map(x=>x.trim()).filter(Boolean);
+  if(rec.length){h2('Lembretes do seu nutricionista');rec.forEach(li)}
+  // retorno
+  const ret=$('retorno').value.trim(), prof=$('profissional').value.trim();
+  if(ret||prof){need(30);y+=2;doc.setFillColor(193,188,66);doc.roundedRect(M,y-6,TW,ret&&prof?24:16,4,4,'F');doc.setTextColor(61,30,59);
+   if(ret){doc.setFont('helvetica','bold');doc.setFontSize(16);doc.text(clean('Seu retorno: '+ret),M+6,y+3);y+=9}
+   if(prof){doc.setFont('helvetica','normal');doc.setFontSize(13);doc.text(clean(prof),M+6,y+3);y+=9}
+   y+=8}
+  if(!L&&!ks.length&&!rec.length){msg.textContent='Nada para o PDF ainda: preencha peso e sexo (para a água), marque temas ou escreva recados.';return}
+  const n=doc.getNumberOfPages();
+  for(let p=1;p<=n;p++){doc.setPage(p);doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(100,80,95);
+   doc.text('Guarde esta folha e traga no próximo retorno.',M,H-10);doc.text(`${p}/${n}`,W-M,H-10,{align:'right'})}
+  const slug=(nome||'paciente').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+  const fn=`orientacoes-${slug}-${($('data').value||today())}.pdf`;
+  doc.save(fn);msg.textContent=`PDF do paciente gerado: ${fn}. Confira a pasta de downloads.`;
+ }catch(e){msg.textContent='Erro ao gerar o PDF: '+e.message}
+}
+$('pdfpac').addEventListener('click',gerarPDFpac);
+$('pdfpac2').addEventListener('click',()=>{gerarPDFpac();$('msg').textContent=$('msgpac').textContent});
+
 const KEY='anamnese-nutri-idoso-v1';
-function save(){try{const d={};document.querySelectorAll('#f input,#f select,#f textarea').forEach(e=>{if(e.id==='resumo'||(!e.id&&!e.name))return;if(e.type==='radio'){if(e.checked)d['r:'+e.name]=e.value}else if(e.type==='checkbox')d['c:'+e.id]=e.checked;else d[e.id]=e.value});d.__ov=OV;localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}}
-function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'{}');for(const k in d){if(k==='__ov'){OV=d[k]||{};continue}if(k.startsWith('r:')){const e=document.querySelector(`input[name="${k.slice(2)}"][value="${d[k]}"]`);if(e)e.checked=true}else if(k.startsWith('c:')){const e=$(k.slice(2));if(e)e.checked=d[k]}else if($(k))$(k).value=d[k]}}catch(e){}}
+function save(){try{const d={};document.querySelectorAll('#f input,#f select,#f textarea').forEach(e=>{if(e.id==='resumo'||(!e.id&&!e.name))return;if(e.type==='radio'){if(e.checked)d['r:'+e.name]=e.value}else if(e.type==='checkbox')d['c:'+e.id]=e.checked;else d[e.id]=e.value});d.__ov=OV;d.__pac=PACSEL;localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}}
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'{}');for(const k in d){if(k==='__ov'){OV=d[k]||{};continue}if(k==='__pac'){PACSEL=d[k]||{};continue}if(k.startsWith('r:')){const e=document.querySelector(`input[name="${k.slice(2)}"][value="${d[k]}"]`);if(e)e.checked=true}else if(k.startsWith('c:')){const e=$(k.slice(2));if(e)e.checked=d[k]}else if($(k))$(k).value=d[k]}}catch(e){}}
 const today=()=>{const n=new Date();return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`};
 load();
 if(!$('data').value)$('data').value=today();
 $('f').addEventListener('submit',e=>e.preventDefault());
 $('f').addEventListener('input',e=>{if(e.target.id==='resumo'||e.target.closest('.itens'))return;calc();save()});
-$('f').addEventListener('change',e=>{if(e.target.id==='resumo')return;if(e.target.closest('.itens'))ovChange(e.target);resumo();save()});
+$('f').addEventListener('change',e=>{if(e.target.id==='resumo')return;if(e.target.classList.contains('pacsel'))PACSEL[e.target.dataset.t]=e.target.checked;if(e.target.closest('.itens'))ovChange(e.target);resumo();save()});
 $('regerar').addEventListener('click',resumo);
 $('copiar').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('resumo').value);$('msg').textContent='Resumo copiado.'}catch(e){$('resumo').select();$('msg').textContent='Não foi possível copiar automaticamente: o texto está selecionado, use Copiar do teclado ou do menu.'}});
 let armed=false;
 $('limpar').addEventListener('click',()=>{if(!armed){armed=true;$('limpar').textContent='Toque de novo para apagar tudo';setTimeout(()=>{armed=false;$('limpar').textContent='Limpar tudo'},4000);return}
- try{localStorage.removeItem(KEY)}catch(e){}$('f').reset();OV={};for(const k in lastAuto)lastAuto[k]=null;armed=false;$('limpar').textContent='Limpar tudo';$('msg').textContent='Formulário limpo.';$('data').value=today();resumo()});
+ try{localStorage.removeItem(KEY)}catch(e){}$('f').reset();OV={};PACSEL={};for(const k in lastAuto)lastAuto[k]=null;armed=false;$('limpar').textContent='Limpar tudo';$('msg').textContent='Formulário limpo.';$('data').value=today();resumo()});
 // ===== Botão Limpar dados (barra fixa) =====
 {const b=$('limpar2');let a=false,tm;
  b.addEventListener('click',()=>{clearTimeout(tm);
