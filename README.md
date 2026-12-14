@@ -1,6 +1,6 @@
 # Anamnese Nutricional
 
-App web (PWA) de anamnese nutricional para consulta ambulatorial. O endereço principal abre uma tela inicial para escolher a ficha: criança, adulto ou idoso, cada uma com a sua cor. Todas seguem o mesmo padrão (abas, perguntas de apoio, recordatório de 24 h calculado pela TACO 4ª ed., orientações, resumo e PDF), e as fichas do adulto e do idoso têm abas de doenças (com pré-avaliação e sugestões), medicamentos (com interações com a alimentação) e exames (com classificação e TFG estimada).
+App web (PWA) de anamnese nutricional para consulta ambulatorial. O endereço principal abre uma tela inicial para escolher a ficha: criança, adulto ou idoso, cada uma com a sua cor. Todas seguem o mesmo padrão (abas, perguntas de apoio, recordatório de 24 h calculado pela TACO 4ª ed. e pela TBCA 7.3, orientações, resumo e PDF), e as fichas do adulto e do idoso têm abas de doenças (com pré-avaliação e sugestões), medicamentos (com interações com a alimentação) e exames (com classificação e TFG estimada).
 
 | Ficha | Endereço | Conteúdo |
 |---|---|---|
@@ -16,3 +16,5 @@ App web (PWA) de anamnese nutricional para consulta ambulatorial. O endereço pr
 As tabelas LMS da OMS usadas na ficha da criança vêm dos pacotes oficiais [anthro](https://github.com/WorldHealthOrganization/anthro) e [anthroplus](https://github.com/WorldHealthOrganization/anthroplus).
 
 Ferramentas de apoio: não substituem o julgamento clínico.
+
+Fontes do recordatório: TACO – Tabela Brasileira de Composição de Alimentos, 4ª ed., NEPA/Unicamp, 2011. TBCA – Tabela Brasileira de Composição de Alimentos, Universidade de São Paulo (USP), Food Research Center (FoRC), versão 7.3, São Paulo, 2025 (www.fcf.usp.br/tbca), em `tbca.js`.

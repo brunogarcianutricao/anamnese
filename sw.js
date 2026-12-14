@@ -1,5 +1,5 @@
-const V='anamnese-v9';
-const CORE=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./apple-touch-icon.png',
+const V='anamnese-v10';
+const CORE=['./','./index.html','./manifest.webmanifest','./tbca.js','./icon-192.png','./icon-512.png','./apple-touch-icon.png',
  './idoso/','./idoso/index.html','./crianca/','./crianca/index.html','./adulto/','./adulto/index.html',
  'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});

@@ -105,6 +105,7 @@ ol.refs{font-size:14px;color:var(--mut);padding-left:20px}ol.refs li{margin:4px 
 .meal textarea{min-height:56px;background:var(--card)}
 .itens:empty{display:none}
 .itens{margin-top:10px;display:grid;gap:6px}
+.tabpref{max-width:420px;margin-bottom:14px}
 .it{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,2fr) 92px minmax(0,1fr);gap:8px;align-items:center;font-size:14px;padding:6px 0;border-top:1px dashed var(--line)}
 .it .src{color:var(--mut)}
 .it select,.it input{min-height:38px;padding:6px 8px;font-size:15px;border-radius:9px}
@@ -324,7 +325,8 @@ a.home{display:inline-flex;align-items:center;gap:6px;min-height:34px;margin-top
     <label class="f">Refeições fora de casa ou por aplicativo<small>Vezes por semana</small><input type="text" inputmode="numeric" id="fora"></label>
   </div>
   <h3>Recordatório de 24 horas</h3>
-  <p class="note">Escreva como o paciente contar, separando por vírgula ou linha: “4 colheres de sopa de arroz, 1 concha de feijão, 1 bife, salada de alface e tomate”. O app procura cada alimento na TACO e converte a medida caseira em gramas. Confira o alimento escolhido e os gramas em cada linha.</p>
+  <p class="note">Escreva como o paciente contar, separando por vírgula ou linha: “4 colheres de sopa de arroz, 1 concha de feijão, 1 bife, salada de alface e tomate”. O app procura cada alimento na TACO e na TBCA e converte a medida caseira em gramas. Confira o alimento escolhido e os gramas em cada linha.</p>
+  <label class="f tabpref">Tabela que aparece primeiro<small>As duas ficam na lista de cada alimento. Fontes: TACO 4ª ed. (NEPA/Unicamp) e TBCA (USP/FoRC)</small><select id="tabpref"><option value="taco">TACO</option><option value="tbca">TBCA</option></select></label>
   <div class="meals" id="rec"></div>
   <div id="recTot"></div>
   <h3>Frequência de consumo</h3>
@@ -432,6 +434,7 @@ a.home{display:inline-flex;align-items:center;gap:6px;min-height:34px;margin-top
 </div>
 </main>
 
+<script src="../tbca.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
 {
@@ -876,7 +879,27 @@ const UN=[...UNX,['colher(?:es)? de sopa|c\\.? ?sopa|cs','sopa'],['colher(?:es)?
 const QW={meia:.5,meio:.5,um:1,uma:1,dois:2,duas:2,tres:3,quatro:4,cinco:5,seis:6,'½':.5};
 const SZ=[[/(?:^| )(?:pequen[oa]s?|rasas?)(?= |$)/,.7],[/(?:^| )(?:grandes?|cheias?|bem servid[oa]s?)(?= |$)/,1.3],[/(?:^| )(?:medi[oa]s?)(?= |$)/,1]];
 
-function fuzzy(fw,n){
+// ===== TBCA (USP/FoRC) junto com a TACO: dados em ../tbca.js =====
+const TBF=(window.TBCA_DATA&&window.TBCA_DATA.f)||[], TB0=100000;
+const isTB=id=>id>=TB0, TBM={};
+TBF.forEach((r,i)=>{const id=TB0+i;FD[id]=[id,r[1]+' · TBCA',...r.slice(2,11)];IDX.push({id,w:words(r[1]),tb:1});if(r[11])TBM[id]=r[11]});
+const tbPref=()=>{const e=document.getElementById('tabpref');return e&&e.value==='tbca'?'tbca':'taco'};
+const TBI=IDX.filter(r=>r.tb).map(r=>{const n=deacc(FD[r.id][1]);r.b=/brasil|media|medias/.test(n)?1:0;r.k=(n.match(/c\/ ?(?!sal|oleo|azeite|acucar|agua)\w/g)||[]).length;r.cru=r.w.includes('cru')||r.w.includes('crua');return r});
+const TBC=new Map(), FZC=new Map();
+function tbFind(fw,al){const _k=fw.join(' ')+'|'+(al?al.id:'');if(TBC.has(_k))return TBC.get(_k);const _r=tbFind0(fw,al);TBC.set(_k,_r);return _r}
+function tbFind0(fw,al){
+ const uw=fw.filter(w=>w.length>=3);if(!uw.length)return[];
+ const aw=al&&FD[al.id]&&!isTB(al.id)?words(FD[al.id][1]).filter(w=>w.length>=3&&!uw.includes(w)):[];
+ return TBI.map(r=>{let s=0;for(const w of uw){if(r.w.includes(w))s+=3;else if(r.w.some(x=>x.length>=4&&(x.startsWith(w)||w.startsWith(x))))s+=1}
+  if(s<3)return null;if(r.w[0]===uw[0])s+=1.5;for(const w of aw)if(r.w.includes(w))s+=.7;
+  const ck=aw.some(w=>/^(cozid|grelhad|assad|frit|refogad)/.test(w))||uw.some(w=>/^(cozid|grelhad|assad|frit|refogad)/.test(w));
+  if(r.w.some(x=>/^(cozid|grelhad|assad|refogad)/.test(x)))s+=.5;if(r.cru&&ck)s-=1.5;if(r.w.includes('drenado')&&!uw.includes('drenado'))s-=1;s+=r.b*1.2-r.k*1.2;return [r.id,s-r.w.length*.05]}).filter(Boolean)
+ .sort((x,y)=>y[1]-x[1]).slice(0,5).map(x=>x[0]);
+}
+function tbOrder(c,fw,al){const a=c.filter(x=>!isTB(x)).slice(0,5),b=tbFind(fw,al);return tbPref()==='tbca'&&b.length?[...b,...a]:[...a,...b]}
+function tbAl(id,a){const m=TBM[id]||{};return {id,u:{...(a?a.u:{}),...m},d:m.porcao??m.un??(a?a.d:100),f:1}}
+function fuzzy(fw,n){const _k=fw.join(' ')+'|'+n;if(FZC.has(_k))return FZC.get(_k);const _r=fuzzy0(fw,n);FZC.set(_k,_r);return _r}
+function fuzzy0(fw,n){
  if(!fw.length)return[];
  return IDX.map(r=>{let s=0;for(const w of fw){if(w.length<3)continue;if(r.w.includes(w))s+=3;else if(r.w.some(x=>x.length>=4&&(x.startsWith(w)||w.startsWith(x))))s+=1}
   if(s&&r.w[0]===fw[0])s+=1;if(s&&r.w.some(x=>/^(cozid|grelhad|assad|refogad)/.test(x)))s+=.5;return [r.id,s-r.w.length*.05]})
@@ -903,9 +926,9 @@ const fname=(id,a)=>a&&a.id===id&&a.n?a.n:(FD[id]?FD[id][1]:'?');
 function itemFrom(raw,ovr){
  const p=parseFrag(raw), a=pickAlias(p.fw);
  if(a&&a.id===0)return {raw,id:null,cands:[],g:0,est:false,f:1,al:a,skip:a.n};
- const cands=[...new Set([...(a?[a.id]:[]),...fuzzy(p.fw,6)])].slice(0,7);
+ const cands=tbOrder([...new Set([...(a?[a.id]:[]),...fuzzy(p.fw,6)])],p.fw,a);
  let id=ovr&&ovr.id&&FD[ovr.id]?ovr.id:cands[0]??null;
- const al=a&&a.id===id?a:AL.find(x=>x.id===id)||null;
+ const al=a&&a.id===id?a:AL.find(x=>x.id===id)||(isTB(id)?tbAl(id,a):null);
  let g,est=false,q=p.qty??1;
  if(p.unit&&METRIC.has(p.unit))g=q*GU[p.unit];
  else if(p.unit){const ug=al&&al.u[p.unit];g=q*(ug??GU[p.unit]??100);est=ug==null}
@@ -935,7 +958,7 @@ function recCalc(){
    rows.push({key,it,nu})});
   meals.push({mid,ml,M,rows,has:fr.length>0});
   box.innerHTML=rows.length?rows.map(({key,it,nu})=>`<div class="it"><span class="src">${esc(it.raw)}</span>
-   ${it.skip?`<span class="note">${esc(it.skip)}</span>`:`<select data-k="${esc(key)}" class="fsel" aria-label="Alimento na TACO">${it.cands.length?it.cands.map(id=>`<option value="${id}"${id===it.id?' selected':''}>${esc(fname(id,it.al))}</option>`).join(''):'<option value="">Não encontrado: escreva o nome de outro jeito</option>'}</select>
+   ${it.skip?`<span class="note">${esc(it.skip)}</span>`:`<select data-k="${esc(key)}" class="fsel" aria-label="Alimento na tabela">${it.cands.length?it.cands.map(id=>`<option value="${id}"${id===it.id?' selected':''}>${esc(fname(id,it.al))}</option>`).join(''):'<option value="">Não encontrado: escreva o nome de outro jeito</option>'}</select>
    <span class="gw"><input type="text" inputmode="decimal" class="gin" data-k="${esc(key)}" value="${it.g}" aria-label="Gramas">${it.est?'<small title="Medida estimada">≈</small>':''} g</span>
    <span class="nu">${nu?`${fmt(nu.kcal,0)} kcal · ${fmt(nu.ptn)} g ptn`:'—'}</span>`}</div>`).join('')
    +`<div class="mt2"><b>${fmt(M.kcal,0)} kcal</b> · ${fmt(M.ptn)} g proteína · ${fmt(M.cho,0)} g carboidrato · ${fmt(M.lip,0)} g gordura</div>`:'';
@@ -948,7 +971,7 @@ function recCalc(){
   const ad=(v,meta)=>meta?` <span class="note">(${fmt(v/meta*100,0)}% da meta)</span>`:'';
   const MT=metas(), caM=MT.ca, fibM=MT.fib;
   RC.meta=MT;
-  $('recTot').innerHTML=`<div class="tot"><div class="th">Total do dia (TACO)</div>
+  $('recTot').innerHTML=`<div class="tot"><div class="th">Total do dia (${meals.some(m=>m.rows.some(r=>isTB(r.it.id)))?'TACO e TBCA':'TACO'})</div>
    <div class="tg"><div><span>Energia</span><b>${fmt(T.kcal,0)} kcal</b>${ad(T.kcal,nec&&nec.kcal)}</div>
    <div><span>Proteína</span><b>${fmt(T.ptn,0)} g</b>${p?`<span class="note">${fmt(T.ptn/p,2)} g/kg</span>`:''}${ad(T.ptn,nec&&nec.ptn)}</div>
    <div><span>Carboidrato</span><b>${fmt(T.cho,0)} g</b><span class="note">${pc(T.cho*4)} das kcal</span></div>
