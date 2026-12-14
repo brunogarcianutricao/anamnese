@@ -184,6 +184,8 @@ button.clr{min-height:34px;margin-top:8px;padding:4px 14px;font-size:14px;backgr
 button.clr.arm{background:var(--tomate);color:var(--cartao)}
 
 /* ===== DCNT ===== */
+.ptx{font-size:12px;font-weight:700;line-height:1;background:var(--mostarda);color:var(--berinjela);border-radius:99px;padding:3px 8px;margin-left:6px;vertical-align:middle}
+.ptxn{margin:12px 0}
 .dsub{margin:10px 0 4px;font-weight:700;font-size:14px;color:var(--berinjela)}
 article.dcard ul{flex:none}article.dcard ul.dl{padding-left:0;margin:0 0 6px}article.dcard ul.dl li{font-size:14px;padding:7px 12px}article.dcard button{margin-top:auto}
 
@@ -264,8 +266,8 @@ a.home{display:inline-flex;align-items:center;gap:6px;min-height:34px;margin-top
 <section id="s-doe">
   <h2>Doenças</h2>
   <p class="sub">Marque as doenças diagnosticadas. Para cada uma aparecem a pré-avaliação, com os dados já preenchidos, e as sugestões nutricionais.</p>
-  <div class="opts" data-cb="dc" data-o="obes|Obesidade;anemia|Anemia;aplv|Alergia ao leite (APLV);celiaca|Doença celíaca;dm1|Diabetes tipo 1;dlp|Colesterol alto;constip|Constipação crônica;drge|Refluxo;asma|Asma;tea|Autismo (TEA)"></div>
-  <label class="f mt">Outros diagnósticos e detalhes<small>Tempo de diagnóstico, controle, complicações, internações</small><textarea id="doencas"></textarea></label>
+  <div class="opts" data-cb="dc" data-o="obes|Obesidade;anemia|Anemia;aplv|Alergia ao leite (APLV);celiaca|Doença celíaca;dm1|Diabetes tipo 1;dlp|Colesterol alto;constip|Constipação crônica;drge|Refluxo;asma|Asma;tea|Autismo (TEA);intol|Intolerância à lactose;alergia|Outra alergia alimentar;desnut|Desnutrição ou baixo peso;hta|Hipertensão;carie|Cárie"></div>
+  <label class="f mt">Outros diagnósticos e detalhes<small>Escreva à vontade: o app reconhece as doenças do texto (ex.: “HAS há 10 anos, DM2, refluxo, nega dislipidemia”) e mostra a pré-avaliação e as sugestões</small><textarea id="doencas"></textarea></label>
   <label class="f mt">Medicamentos e suplementos em uso<textarea id="meds"></textarea></label>
   <div id="dcnt"></div>
 </section>
@@ -1109,13 +1111,98 @@ function dcDin(k){
  else if(k==='asma'){zz('IMC/I',Z.imci,R.cimc||['',''])}
  else if(k==='tea'){const n=['sel_neo','sel_poucos','sel_grupo','sel_textura'].filter(ck).length;if(n)d.push(['m',`${n} sinal(is) de seletividade marcados`]);zz('IMC/I',Z.imci,R.cimc||['',''])}
  return d.filter(Boolean)}
+// ===== Mais doenças e reconhecimento pelo texto livre =====
+const DCNEW_A={
+ anemia:['Anemia',
+  ['Tipo de anemia e exames: hemoglobina, ferritina, VCM, vitamina B12 e ácido fólico','Perdas de sangue (menstruação intensa, sangramento digestivo) e cirurgias do estômago ou intestino','Consumo de carnes, feijão e verduras verde-escuras','Café, chá ou leite junto das refeições principais','Uso de omeprazol ou metformina (reduzem a absorção de B12)'],
+  ['Ferro heme (carnes, frango, peixe, fígado) é o mais bem absorvido; incluir em pelo menos uma refeição por dia, se possível.','Ferro dos vegetais (feijão, lentilha, verduras verde-escuras): combinar com vitamina C na mesma refeição (laranja, acerola, goiaba, tomate).','Afastar café, chá preto e mate cerca de 1 hora das refeições principais; leite e derivados também atrapalham o ferro se consumidos junto.','Anemia por falta de B12 ou folato: carnes, ovos e leite (B12); verduras verde-escuras e feijão (folato).','A reposição com suplemento segue a prescrição; o tipo da anemia precisa ser investigado pela equipe médica.']],
+ intol:['Intolerância à lactose',
+  ['Sintomas após leite: gases, distensão, dor, diarreia; quanto tolera','Consumo atual de cálcio (leite, iogurte, queijos)','Se já excluiu laticínios por conta própria'],
+  ['Em geral não é preciso tirar toda a lactose: muitas pessoas toleram até cerca de 12 g por vez (1 copo de leite), principalmente junto de refeições.','Iogurte e queijos curados (parmesão, prato, muçarela) têm pouca lactose e costumam ser bem tolerados.','Usar leite e derivados sem lactose quando necessário.','Garantir o cálcio: se reduzir os laticínios, compensar com derivados sem lactose, bebidas vegetais enriquecidas, couve, brócolis e sardinha.']],
+ celiaca:['Doença celíaca',
+  ['Diagnóstico confirmado (sorologia e biópsia) antes de retirar o glúten','Sintomas atuais e adesão à dieta','Anemia, vitamina D, cálcio e densidade óssea','Fontes de contaminação cruzada em casa'],
+  ['Dieta sem glúten por toda a vida: excluir trigo, centeio, cevada e malte; aveia só se for certificada sem glúten.','Ler sempre os rótulos (“contém glúten” é obrigatório no Brasil).','Evitar contaminação cruzada: utensílios, torradeira e superfícies separados ou bem limpos.','Preferir alimentos naturalmente sem glúten: arroz, feijão, mandioca, batata, milho, frutas, verduras, carnes e ovos.','Atenção a ferro, cálcio, vitamina D, folato e fibras; produtos sem glúten industrializados costumam ter mais gordura e açúcar.']],
+ sii:['Síndrome do intestino irritável',
+  ['Sintoma principal: dor, distensão, diarreia, constipação ou misto','Relação dos sintomas com alimentos, estresse e horários','Sinais de alarme (perda de peso, sangue nas fezes, anemia, início após os 50 anos) para encaminhar'],
+  ['Primeiro passo: refeições regulares, comer com calma, reduzir álcool, cafeína, frituras e excesso de gordura.','Se persistir, dieta pobre em FODMAP por 2 a 6 semanas, com reintrodução gradual e acompanhamento do nutricionista.','Fibra solúvel (aveia, psyllium) ajuda; farelo de trigo pode piorar os gases.','Água ao longo do dia e atividade física regular.','Diário alimentar e de sintomas para identificar o que piora.']],
+ dii:['Doença inflamatória intestinal (Crohn ou retocolite)',
+  ['Fase da doença (atividade ou remissão), cirurgias e estenoses','Perda de peso, diarreia, sangramento','Anemia, ferro, B12, vitamina D e albumina','Medicamentos (corticoide, mesalazina, imunobiológicos)'],
+  ['Na fase ativa: refeições menores e frequentes, mais proteína e calorias para evitar desnutrição (ESPEN).','Com estenose ou obstrução: reduzir fibras insolúveis (cascas, bagaço, sementes, folhas cruas).','Na remissão: alimentação variada, sem restrições desnecessárias; reintroduzir fibras aos poucos.','Repor ferro, vitamina D, cálcio e B12 conforme os exames.','Hidratação reforçada quando houver diarreia.']],
+ constip:['Constipação crônica',
+  ['Frequência e consistência das fezes (Bristol), esforço para evacuar','Água, fibras e atividade física no dia a dia','Medicamentos que prendem o intestino (opioides, ferro, cálcio, antidepressivos)','Uso de laxantes'],
+  ['Aumentar fibras aos poucos até cerca de 25 a 30 g por dia: frutas com casca e bagaço, verduras, feijão, aveia e integrais.','Beber água junto com o aumento das fibras.','Ameixa, mamão, laranja com bagaço e kiwi ajudam o intestino.','Horário regular para evacuar, de preferência após uma refeição, com os pés apoiados (banquinho).','Movimentar-se todos os dias.']],
+ drge:['Doença do refluxo (DRGE)',
+  ['Sintomas: azia, regurgitação, tosse ou rouquidão','Horários das refeições e intervalo até deitar','Peso e cintura','Alimentos que o paciente percebe que pioram'],
+  ['Fazer refeições menores e evitar deitar por 2 a 3 horas após comer.','Elevar a cabeceira da cama se os sintomas forem noturnos.','Perder peso, se houver excesso, é uma das medidas mais eficazes.','Evitar só o que piora para aquela pessoa (frituras, café, chocolate, álcool, alimentos ácidos ou apimentados), sem cortar tudo de uma vez.','Parar de fumar.']],
+ diverticular:['Doença diverticular',
+  ['Se teve diverticulite (crise) e quando','Consumo de fibras e água','Constipação'],
+  ['Fora da crise: dieta rica em fibras (frutas, verduras, feijão, integrais), que reduz o risco de nova diverticulite.','Não é preciso evitar sementes, castanhas, milho ou pipoca.','Beber água junto com as fibras.','Na crise: seguir a orientação médica; dieta leve e pobre em resíduos por poucos dias, voltando às fibras depois.','Atividade física e controle do peso ajudam a prevenir crises.']],
+ cirrose:['Doença hepática crônica ou cirrose',
+  ['Causa (álcool, vírus, gordura) e fase da doença','Ascite, edema, encefalopatia','Peso seco, perda de massa muscular e força (o peso engana com ascite)','Ingestão alimentar e jejum noturno'],
+  ['Não restringir proteína: 1,2 a 1,5 g/kg/dia, mesmo com encefalopatia (ESPEN).','Energia de cerca de 35 kcal/kg/dia.','Fazer um lanche noturno antes de dormir (com carboidrato e proteína) e não ficar mais de 3 a 6 horas sem comer.','Com ascite: sal moderado (cerca de 5 g por dia), sem restrição exagerada que piore a aceitação.','Álcool zero.']],
+ bariatrica:['Cirurgia bariátrica',
+  ['Técnica (bypass ou sleeve) e há quanto tempo','Perda de peso e reganho','Suplementos em uso: polivitamínico, cálcio com vitamina D, B12, ferro','Exames: ferro, ferritina, B12, vitamina D, PTH, folato','Tolerância alimentar, vômitos e dumping'],
+  ['Proteína em primeiro lugar em cada refeição, com meta de pelo menos 60 g por dia (ou 1,0 a 1,5 g/kg de peso ideal).','Refeições pequenas, mastigando bem, sem beber líquidos junto (esperar cerca de 30 minutos).','Evitar doces, açúcar e bebidas açucaradas (dumping) e álcool.','Suplementação por toda a vida: polivitamínico, cálcio com vitamina D, B12 e ferro conforme a prescrição.','Hidratação em pequenos goles ao longo do dia.']],
+ litiase:['Cálculo renal',
+  ['Tipo de cálculo, se conhecido (oxalato de cálcio, ácido úrico)','Quantidade de água e volume de urina','Sal, carne e refrigerantes','Uso de suplementos de cálcio ou vitamina C'],
+  ['Beber água para urinar mais de 2 litros por dia (urina clara).','Reduzir o sal e o excesso de carnes.','Não cortar o cálcio dos alimentos: leite e derivados nas refeições ajudam a diminuir o oxalato absorvido.','Limões e laranjas (citrato) ajudam; evitar excesso de vitamina C em suplemento.','Oxalato de cálcio: moderar espinafre, beterraba, chocolate e castanhas em grande quantidade.']],
+ sop:['Síndrome dos ovários policísticos',
+  ['Peso, cintura e sinais de resistência à insulina (acantose)','Glicemia, hemoglobina glicada, lipídios','Ciclo menstrual e desejo de engravidar','Uso de metformina ou anticoncepcional'],
+  ['Com excesso de peso, perder 5 a 10% já melhora ciclo, ovulação e insulina.','Alimentação com baixa carga glicêmica: integrais, leguminosas, verduras e fruta inteira; reduzir açúcar e farinhas.','Proteína e fibra em todas as refeições para saciedade.','Atividade física regular, aeróbica e de força.','Rastrear diabetes e dislipidemia periodicamente.']],
+ lesao:['Lesão por pressão ou feridas',
+  ['Estágio e local da lesão','Peso, perda de peso e ingestão','Proteína, hidratação e exames (albumina e PCR com cautela)','Mobilidade e incontinência'],
+  ['Energia de 30 a 35 kcal/kg/dia e proteína de 1,25 a 1,5 g/kg/dia (diretriz internacional de lesão por pressão).','Garantir a hidratação: cerca de 1 ml por kcal ingerida.','Se não alcançar a meta pela alimentação, usar suplemento hiperproteico; com lesões estágio 2 ou mais, considerar fórmula com arginina, zinco e antioxidantes.','Distribuir a proteína nas refeições e incluir frutas e verduras.','Acompanhar o peso e a evolução da lesão.']]
+};
+const DCNEW_C={
+ intol:['Intolerância à lactose',
+  ['Idade de início e sintomas após leite (gases, cólica, diarreia)','Diferenciar de alergia ao leite (APLV)','Consumo de cálcio'],
+  ['Na criança, a intolerância primária é rara antes dos 5 anos; após diarreia, costuma ser passageira.','Muitas crianças toleram pequenas quantidades de leite, iogurte e queijos.','Usar leite e derivados sem lactose quando necessário, sem tirar o cálcio.','Não confundir com alergia: na APLV a exclusão da proteína do leite é total.']],
+ alergia:['Alergia alimentar (outros alimentos)',
+  ['Qual alimento e qual reação (pele, vômito, falta de ar); se foi confirmada','Alimentos já excluídos e substitutos usados','Crescimento e variedade da alimentação'],
+  ['Excluir só o alimento confirmado pelo médico, lendo sempre os rótulos (“alérgicos: contém...”).','Substituir o alimento excluído por outro do mesmo grupo para não perder nutrientes.','Planejar a escola e os passeios, e ter o plano de emergência em mãos.','Reavaliar periodicamente com o alergista: muitas alergias da infância passam com o tempo.']],
+ desnut:['Desnutrição ou baixo peso',
+  ['Curvas de peso para idade, IMC para idade e estatura para idade','Ingestão, apetite, doenças recentes e diarreia','Vacinação, verminose e condições de moradia','Anemia e outras carências'],
+  ['Aumentar a densidade das refeições: azeite, ovo, leite, queijo, carnes e feijão, sem precisar aumentar o volume.','Oferecer 5 a 6 refeições por dia, com lanches nutritivos.','Tratar as causas: infecções, verminoses e dificuldade de acesso aos alimentos (acionar a rede de assistência social).','Acompanhar o peso e a altura com frequência nas curvas da OMS.']],
+ hta:['Hipertensão na infância',
+  ['Pressão aferida com manguito adequado e comparada às tabelas para idade, sexo e altura','Peso e cintura','Consumo de sal, ultraprocessados e embutidos'],
+  ['Reduzir o sal e os ultraprocessados (salgadinhos, embutidos, macarrão instantâneo, temperos prontos).','Mais frutas, verduras, leguminosas e laticínios (padrão DASH).','Tratar o excesso de peso, se houver, e estimular a atividade física.','Envolver toda a família nas mudanças.']],
+ carie:['Cárie dentária',
+  ['Frequência de açúcar e doces ao longo do dia','Mamadeira noturna ou bico com açúcar','Escovação com creme dental com flúor'],
+  ['Reduzir a frequência de açúcar: o problema é beliscar doces várias vezes ao dia.','Evitar açúcar e mel antes dos 2 anos.','Não dormir com mamadeira de leite com açúcar ou suco.','Preferir água entre as refeições e frutas no lugar de doces.','Escovar os dentes com creme dental com flúor e ir ao dentista.']]
+};
+Object.assign(DCX,Object.fromEntries(Object.entries(DCAPP==='crianca'?DCNEW_C:DCNEW_A).filter(([k])=>!DCX[k]||DCAPP==='crianca'&&DCNEW_C[k])));
+({idoso:['predm','gota','anemia','intol','celiaca','sii','dii','constip','drge','diverticular','cirrose','bariatrica','litiase','lesao'],
+  adulto:['anemia','intol','celiaca','sii','dii','constip','drge','diverticular','cirrose','bariatrica','litiase','sop'],
+  crianca:['intol','alergia','desnut','hta','carie']}[DCAPP]||[]).forEach(k=>{if(DCX[k]&&!DCKEYS.includes(k))DCKEYS.push(k)});
+Object.assign(DCDUP,DCAPP==='crianca'?{}:{drge:['refluxo'],constip:['fibras']});
+// palavras que reconhecem cada doença no texto livre
+const DCSYN={hta:'hipertens|\\bhas\\b|\\bhap\\b|pressao alta',dm:'diabet|\\bdm ?[12]?\\b|\\bdm2\\b|insulino',predm:'pre ?diabet|resistencia (a )?insulina|glicemia alterada',dlp:'dislipidem|colesterol|triglicer|hipercolest|\\bldl\\b',
+ obes:'obesid|sobrepeso|excesso de peso',dcv:'cardiopat|infarto|\\biam\\b|\\bavc\\b|derrame|insuficiencia cardiaca|\\bicc\\b|angina|arritm|fibrilacao|cardiaco|coronar|stent|safena',
+ drc:'renal cronic|insuficiencia renal|\\bdrc\\b|\\birc\\b|dialise|hemodialise|nefropat',dpoc:'\\bdpoc\\b|enfisema|bronquite cronica|asma|doenca pulmonar|pulmonar obstrutiva',cancer:'cancer|neoplas|tumor|carcinoma|linfoma|leucemia|quimioterap|radioterap|metasta',
+ osteo:'osteopor|osteopen',esteatose:'esteatose|gordura no figado|figado gordo|\\bdhgna\\b|\\bmasld\\b',hipot:'hipotireoid|tireoide|tiroide|hashimoto|levotirox',gota:'\\bgota\\b|acido urico|hiperuricem',
+ mental:'depress|ansiedade|ansios|panico|bipolar|esquizofren',demencia:'demencia|alzheimer|declinio cognitivo|comprometimento cognitivo',parkinson:'parkinson',
+ anemia:'anemi|ferropen|ferro baixo|falta de ferro',intol:'intolerancia (a )?lactose|lactose',celiaca:'celiac|intolerancia (ao )?gluten|\\bgluten\\b',sii:'intestino irritavel|\\bsii\\b|colon irritavel',
+ dii:'crohn|retocolite|colite ulcerativa|doenca inflamatoria intestinal|\\bdii\\b',constip:'constipa|intestino preso|prisao de ventre',drge:'refluxo|\\bdrge\\b|esofagite|hernia de hiato|azia|gastrite',
+ diverticular:'diverticul',cirrose:'cirrose|hepatopat|hepatite|insuficiencia hepatica',bariatrica:'bariatric|bypass|gastroplastia|sleeve|reducao de estomago|redução de estomago',litiase:'calculo renal|pedra (no|nos) rim|litiase|nefrolit',
+ sop:'\\bsop\\b|ovario policist|ovarios policist',lesao:'lesao por pressao|escara|ulcera de pressao|ferida|ulcera venosa|pe diabetico',
+ aplv:'\\baplv\\b|alergia (a )?proteina do leite|alergia ao leite',dm1:'\\bdm ?1\\b|diabetes tipo 1|diabetes 1',tea:'autism|\\btea\\b|espectro autista',alergia:'alergia|alergico',desnut:'desnutri|baixo peso|magreza|nao ganha peso',carie:'carie'};
+if(DCAPP==='crianca'){DCSYN.hta='hipertens|pressao alta';DCSYN.drge='refluxo|\\bdrge\\b';DCSYN.constip='constipa|intestino preso|prisao de ventre';DCSYN.asma='asma|bronquite|chiado';delete DCSYN.dpoc}
+let DCTXT=new Set(),DCTXTv=null;
+function dcScan(){const el=document.getElementById('doencas'),v=el?el.value:'';if(v===DCTXTv)return DCTXT;DCTXTv=v;
+ const z=' '+deacc(v).replace(/[^a-z0-9 ,.;]/g,' ').replace(/([,.;])/g,' $1 ').replace(/\s+/g,' ')+' ';const out=new Set();
+ for(const k of DCKEYS){const p=DCSYN[k];if(!p)continue;const re=new RegExp(p,'g');let m;
+  while((m=re.exec(z))){const pre=z.slice(Math.max(0,m.index-18),m.index);if(!/\b(nega|sem|nao tem|nao possui|descarta|descartad)\b[^,.;]*$/.test(pre)){out.add(k);break}}}
+ if(out.has('dm1'))out.delete('dm');if(out.has('aplv')&&DCAPP==='crianca')out.delete('alergia');if(out.has('predm'))out.delete('dm');
+ DCTXT=out;return out}
+const dcOn=k=>{const e=document.getElementById('dc_'+k);return !!(e&&e.checked)||dcScan().has(k)};
 for(const k of DCKEYS)TOP['dc_'+k]=[DCX[k][0],(typeof DCIDOSO!=='undefined'&&DCAPP==='idoso'&&DCIDOSO[k]?[DCIDOSO[k]]:[]).concat(DCX[k][2])];
 function dcHook(S){
- const sel=DCKEYS.filter(k=>ck('dc_'+k));
+ const sel=DCKEYS.filter(dcOn);
  sel.forEach(k=>S.add('dc_'+k));
  sel.forEach(k=>(DCDUP[k]||[]).forEach(g=>S.delete(g)));
- $('dcnt').innerHTML=sel.length?`<div class="tops">${sel.map(k=>{const [ti,pre]=DCX[k], din=dcDin(k), sug=TOP['dc_'+k][1];
-  return `<article class="top dcard"><h4>${ti}</h4><p class="dsub">Pré-avaliação</p>${din.length?`<ul class="dl">${din.map(([c,t])=>`<li class="${c}">${t}</li>`).join('')}</ul>`:''}<ul>${pre.map(x=>`<li>${x}</li>`).join('')}</ul><p class="dsub">Sugestões nutricionais</p><ul>${sug.map(x=>`<li>${x}</li>`).join('')}</ul><button type="button" class="sec addc" data-t="dc_${k}">Adicionar à conduta</button></article>`}).join('')}</div>`:'';
+ const tx=[...dcScan()].filter(k=>!ck('dc_'+k));
+ $('dcnt').innerHTML=(tx.length?`<p class="note ptxn">Reconhecido no que você escreveu: <b>${tx.map(k=>DCX[k][0]).join(', ')}</b>. Se estiver errado, ajuste o texto.</p>`:'')+(sel.length?`<div class="tops">${sel.map(k=>{const [ti,pre]=DCX[k], din=dcDin(k), sug=TOP['dc_'+k][1];
+  return `<article class="top dcard"><h4>${ti}${ck('dc_'+k)?'':' <small class="ptx">pelo texto</small>'}</h4><p class="dsub">Pré-avaliação</p>${din.length?`<ul class="dl">${din.map(([c,t])=>`<li class="${c}">${t}</li>`).join('')}</ul>`:''}<ul>${pre.map(x=>`<li>${x}</li>`).join('')}</ul><p class="dsub">Sugestões nutricionais</p><ul>${sug.map(x=>`<li>${x}</li>`).join('')}</ul><button type="button" class="sec addc" data-t="dc_${k}">Adicionar à conduta</button></article>`}).join('')}</div>`:'');
 }
 
 let SUG=[];
