@@ -104,6 +104,13 @@ ol.refs{font-size:14px;color:var(--mut);padding-left:20px}ol.refs li{margin:4px 
 .meal{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--bg)}
 .meal textarea{min-height:56px;background:var(--card)}
 .itens:empty{display:none}
+.asg{display:flex;flex-wrap:wrap;gap:6px 8px;margin:6px 0 12px}.asg:empty{display:none}
+.asi{background:var(--cartao);border:1px solid var(--linha);border-left:4px solid var(--mostarda);border-radius:10px;padding:7px 11px;font-size:14px;line-height:1.4}
+.asl{font-size:14px;font-weight:700;align-self:center}
+.asg .chip{min-height:32px;padding:4px 12px;font-size:13px;margin-left:4px}
+.agua{margin:12px 0 6px;background:var(--cartao);border:1px solid var(--linha);border-radius:14px;padding:12px 16px}
+.agua .ah{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}.agua .ah b{font-family:var(--fd);font-size:24px}
+.agua .aw{color:var(--tomate);font-weight:700;margin:6px 0 0}.agua .ak{font-weight:700;margin:6px 0 0}
 .itens{margin-top:10px;display:grid;gap:6px}
 .tabpref{max-width:420px;margin-bottom:14px}
 .it{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,2fr) 92px minmax(0,1fr);gap:8px;align-items:center;font-size:14px;padding:6px 0;border-top:1px dashed var(--line)}
@@ -1482,6 +1489,136 @@ if(!$('data').value)$('data').value=today();
 $('f').addEventListener('submit',e=>e.preventDefault());
 $('f').addEventListener('input',e=>{if(e.target.id==='resumo'||e.target.closest('.itens'))return;calc();save()});
 $('f').addEventListener('change',e=>{if(e.target.id==='resumo')return;if(e.target.closest('.itens'))ovChange(e.target);resumo();save()});
+// ===== Sugestões automáticas nos campos de texto e cálculo da água =====
+{const z=s=>' '+deacc(s||'').replace(/\s+/g,' ')+' ';
+ const tk=(...ks)=>ks.find(k=>TOP[k]);
+ const T=(t)=>({t}), P=(t,...ks)=>({t,top:tk(...ks)});
+ const recTxt=()=>z(REC.map(([id])=>($(id)||{}).value||'').join(' '));
+ const sx=()=>R.sex||(R.sx===1?'M':R.sx===2?'F':null);
+ const RULES={
+  queixa:[[/emagrec|perder peso|diminuir (o )?peso|barriga|gordura localizada|secar/,()=>P('Objetivo de perda de peso: confira IMC, cintura e histórico de dietas; meta inicial de 5 a 10%.','emagrecimento','peso','excesso')],
+   [/ganhar peso|engordar|muito magr|perdeu peso|emagreceu sem|perda de peso/,()=>P('Perda de peso ou baixo peso: quantifique a perda em % e o tempo, e avalie a ingestão.','desnutricao','ganho','baixopeso')],
+   [/massa muscular|hipertrof|ganhar musculo|academia|musculacao/,()=>P('Ganho de massa muscular: proteína de 1,6 a 2,2 g/kg/dia distribuída nas refeições, com treino de força.','proteina','atividade','sarcopenia')],
+   [/cansa|fraqueza|indisposi|desanim|sem energia/,()=>T('Cansaço: investigue anemia (hemoglobina, ferritina), B12, vitamina D, tireoide, sono e se a ingestão de energia está baixa.')],
+   [/intestino preso|constip|prisao de ventre|nao evacua/,()=>P('Intestino preso: veja fibras, água e atividade física no recordatório.','fibras','constipacao')],
+   [/diarreia|intestino solto/,()=>P('Diarreia: tempo de duração, sinais de alarme e hidratação.','diarreia')],
+   [/azia|refluxo|queimacao|ma digestao|estufad|gases|distensao/,()=>P('Sintomas digestivos: relacione com horários, volume das refeições e alimentos que pioram.','refluxo','regurgitacao')],
+   [/inchad|incha|retencao/,()=>P('Inchaço: avalie edema, pressão, função renal e cardíaca, e o sódio da alimentação.','sodio')],
+   [/ansiedade|compuls|come de nervoso|beliscar|belisca|fome a noite|doce a noite/,()=>P('Comportamento alimentar: investigue gatilhos, horários e compulsão; o diário alimentar ajuda.','comportamento')],
+   [/glicose|glicemia|diabet|acucar no sangue/,()=>P('Glicemia: peça glicemia de jejum e hemoglobina glicada se não houver.','diabetes')],
+   [/pressao/,()=>P('Pressão: registre os valores e veja o sal e os ultraprocessados.','sodio')],
+   [/colesterol|triglicer/,()=>P('Lipídios: registre o perfil lipídico na aba de exames.','dislipidemia','gorduras')],
+   [/nao come|seletiv|recusa|enjoad|fresc|so come/,()=>P('Seletividade: quantos alimentos aceita, curva de crescimento e sinais de alerta.','seletividade','apetite')],
+   [/apetite|sem fome|falta de fome/,()=>P('Pouco apetite: fracionar e aumentar a densidade das refeições.','apetite','desnutricao','baixopeso')],
+   [/sono|insonia|dorme mal/,()=>P('Sono ruim interfere na fome e no peso: horários, cafeína à noite e telas.','sono','telas')],
+   [/engasg|dificuldade (de|para) engolir|tosse ao comer/,()=>P('Dificuldade para engolir: aplique o EAT-10 e considere encaminhar ao fonoaudiólogo.','disfagia')]],
+  histpeso:[[/sanfona|reganh|volta a engordar|recuper/,()=>T('Efeito sanfona: evite dietas restritivas; foque em hábitos possíveis de manter e acompanhamento frequente.')],
+   [/jejum intermit/,()=>T('Jejum intermitente: veja se houve compulsão depois e se é sustentável na rotina.')],
+   [/low ?carb|cetogen|detox|shake|sopa|dieta da|dukan|herbalife/,()=>T('Dietas da moda: pergunte por quanto tempo manteve e por que parou; use isso para combinar metas realistas.')],
+   [/remedio para emagrecer|sibutramina|ozempic|semaglutid|tirzepat|mounjaro|saxenda|liraglut|orlistat/,()=>T('Medicamento para emagrecer: com análogos de GLP-1, garanta proteína (perda de músculo), fracionamento e hidratação; atenção a náusea e constipação.')],
+   [/compuls|perde o controle/,()=>P('Compulsão: rastreie com a Escala de Compulsão Alimentar Periódica e considere apoio psicológico.','comportamento')],
+   [/bariatric|bypass|sleeve|gastroplast/,()=>T('Bariátrica: marque na aba Doenças para ver suplementos e exames de acompanhamento.')]],
+  prof:[[/noite|turno|plantao|madrugada|escala/,()=>P('Trabalho noturno ou em turnos: planeje a refeição principal antes do turno e um lanche leve durante; evite grandes refeições de madrugada.','rotina')],
+   [/come fora|restaurante|marmita|ifood|delivery|lanche na rua|self service/,()=>P('Come fora: prato montado (metade vegetais, um quarto proteína, um quarto carboidrato) e lanches levados de casa.','rotina','pratico')],
+   [/sentad|escritorio|home office|computador|motorista/,()=>P('Rotina sentada: pausas ativas e atividade física fora do trabalho.','atividade')]],
+  prepara:[[/sozinh|ele mesmo|ela mesma|propria pessoa|o proprio|a propria/,()=>P('Prepara sozinho: preparações simples, congelar porções e lista de compras.','pratico','rotina')],
+   [/cuidador|filh|esposa|marido|mae|avo|famil|empregad|diarista/,()=>T('Outra pessoa prepara: inclua quem cozinha nas orientações e, se puder, chame para o retorno.')],
+   [/restaurante|marmita|delivery|congelad|pronto|ifood|lanchonete/,()=>P('Refeições prontas: atenção ao sal e às frituras; prefira opções com legumes e proteína magra.','sodio','ultraprocessados')],
+   [/escola|creche/,()=>P('Come na escola: combine com o cardápio escolar e o lanche enviado.','escola')]],
+  alerg:[[/lactose/,()=>T('Intolerância à lactose: muitos toleram até 1 copo de leite por vez; iogurte e queijos curados costumam ser bem aceitos. Garanta o cálcio.')],
+   [/gluten|celiac/,()=>T('Glúten: confirme se é doença celíaca (sorologia e biópsia) antes de excluir; se for, a exclusão é total e para sempre.')],
+   [/\baplv\b|proteina do leite|alergia (a|ao) leite|alergico (a|ao) leite/,()=>P('Alergia ao leite: exclusão total da proteína do leite, com substituto adequado e cálcio garantido.','alergia')],
+   [/camarao|frutos do mar|marisco|peixe/,v=>/alerg/.test(v)&&T('Alergia a peixe ou frutos do mar: leia os rótulos e mantenha outras fontes de proteína e ômega 3 (linhaça, chia, nozes).')],
+   [/amendoim|castanha|nozes/,v=>/alerg/.test(v)&&T('Alergia a amendoim ou castanhas: atenção a doces, molhos e biscoitos; tenha o plano de emergência do alergista.')],
+   [/\bovo\b/,v=>/alerg/.test(v)&&T('Alergia a ovo: atenção a bolos, massas e empanados; manter outras proteínas.')],
+   [/nao gosta|odeia|aversao|nao come/,()=>T('Aversões: troque por alimentos do mesmo grupo que ele aceite, em vez de só retirar.')]],
+  supl:[[/whey|proteina em po|albumina em po/,()=>T('Whey: cerca de 20 a 25 g de proteína por dose; some na meta diária de proteína.')],
+   [/creatina/,()=>T('Creatina: 3 a 5 g por dia, todos os dias; segura com rim normal; pode aumentar um pouco o peso por água.')],
+   [/vitamina d|colecalciferol|vit d|\bd3\b/,()=>T('Vitamina D: confira a dose e o último exame de 25(OH)D; tomar junto de refeição com gordura.')],
+   [/omega|oleo de peixe/,()=>T('Ômega 3: confira a quantidade de EPA e DHA por cápsula; se usar anticoagulante, avise o médico.')],
+   [/polivitamin|multivitamin|centrum|complexo b/,()=>T('Polivitamínico: verifique se cobre e não excede as recomendações; em bariátrica é obrigatório.')],
+   [/colageno/,()=>T('Colágeno: não substitui proteína completa na meta do dia (faltam aminoácidos essenciais).')],
+   [/ensure|nutridrink|fresubin|sustagen|nutren|suplemento oral|hiperproteic|hipercalor|modulo/,()=>T('Suplemento oral: some as calorias e a proteína do suplemento; na desnutrição, mire pelo menos 400 kcal e 30 g de proteína por dia a mais.')],
+   [/sulfato ferroso|\bferro\b|noripurum/,()=>T('Ferro: tomar longe de leite, café e chá, de preferência com fruta cítrica; pode escurecer as fezes e prender o intestino.')],
+   [/\bb12\b|cianocobal|metilcobal/,()=>T('Vitamina B12: confira se é oral ou injetável e repita o exame em 3 meses.')],
+   [/cafeina|termogen|pre ?treino|seca barriga|chas? emagrec/,()=>T('Termogênicos e pré-treinos: atenção a palpitação, insônia e pressão; pouco efeito no peso.')],
+   [/vitamina a\b/,()=>T('Vitamina A: siga o calendário do Ministério da Saúde; evite doses extras sem indicação.')]],
+  interc:[[/prematur|\b(2\d|3[0-6]) semanas/,()=>T('Prematuro: use a idade corrigida até 2 anos nas curvas e acompanhe ferro e vitamina D.')],
+   [/diabetes gestacional|\bdmg\b/,()=>T('Diabetes gestacional: maior risco de obesidade; acompanhe o ganho de peso e evite açúcar cedo.')],
+   [/baixo peso ao nascer|\bpig\b|pequeno para/,()=>T('Baixo peso ao nascer: acompanhe o crescimento de recuperação sem ganho de peso excessivo.')],
+   [/\buti\b|internac|ictericia/,()=>T('Intercorrências neonatais: registre o tempo de internação e se houve sonda ou dificuldade para mamar.')]],
+  iatxt:[[/antes dos 6|com [345] meses|aos [345] meses|4 meses|5 meses/,()=>P('Introdução antes dos 6 meses: oriente a família para o que vem a seguir, sem culpa.','introducao')],
+   [/suco/,()=>P('Suco não é indicado antes de 1 ano; depois, ofereça a fruta inteira.','acucar','introducao')],
+   [/acucar|mel\b|achocolat|danone|petit|bolacha|biscoito|refrigerante|bala|doce/,()=>P('Açúcar antes dos 2 anos não é recomendado (Guia para menores de 2 anos).','acucar')],
+   [/liquidific|batid|peneir|caldo|sopinha/,()=>P('Comida batida ou peneirada: ofereça amassada com garfo e vá aumentando a textura.','introducao')],
+   [/papinha|potinho|industrializ|neston|mucilon|farinha lactea/,()=>P('Papinhas e farinhas industrializadas: prefira comida de verdade feita em casa.','ultraprocessados','introducao')],
+   [/recusa|nao aceita|cospe|vomit|engasg/,()=>P('Recusa ou engasgos: respeite a saciedade, ofereça várias vezes o mesmo alimento e veja sinais de alerta.','seletividade','alerta')]]
+ };
+ // medicamentos escritos no texto
+ const MEDSYN={losartana:'losartan|sartana|valsartan|olmesartan|candesartan|telmisartan',enalapril:'enalapril|ramipril|lisinopril',captopril:'captopril',hctz:'hidroclorotiazida|hctz|clortalidona|indapamida',furosemida:'furosemida|lasix',espironolactona:'espironolactona|aldactone',anlodipino:'anlodipin|nifedipin',betabloq:'atenolol|propranolol|carvedilol|metoprolol|bisoprolol|nebivolol',
+  metformina:'metformin|glifage',sulfonil:'glibenclamid|gliclazid|glimepirid|glipizid',insulina:'insulin|nph|glargin|lispro|asparte|regular',isglt2:'dapagliflozin|empagliflozin|forxiga|jardiance|canagliflozin',glp1:'semaglutid|ozempic|liraglutid|victoza|saxenda|tirzepat|mounjaro|dulaglutid|trulicity',
+  estatina:'statina|sinvastatin|atorvastatin|rosuvastatin|pravastatin',levotiroxina:'levotirox|puran|synthroid|euthyrox',omeprazol:'omeprazol|pantoprazol|esomeprazol|lansoprazol|rabeprazol',varfarina:'varfarin|marevan|coumadin',
+  corticoide:'prednis|dexametason|cortico|hidrocortison|metilpred',aas:'\\baas\\b|aspirina|acido acetilsalicilico',clopidogrel:'clopidogrel',alopurinol:'alopurinol',sertralina:'sertralin|fluoxetin|escitalopram|citalopram|paroxetin|venlafaxin|desvenlafaxin|duloxetin',
+  amitriptilina:'amitriptilin|nortriptilin',quetiapina:'quetiapin|olanzapin|risperidon|haloperidol',levodopa:'levodopa|prolopa|sinemet',anticonv:'fenitoin|carbamazepin|fenobarbital|valproat|depakote|topiramat',donepezila:'donepezil|rivastigmin|galantamin|memantin',
+  diuretico:'diuretic',bisfosfonato:'alendronat|risedronat|ibandronat',calcio:'carbonato de calcio|citrato de calcio|calcio',ferro:'sulfato ferroso|noripurum|\\bferro\\b',vitd:'vitamina d|colecalciferol|\\bd3\\b'};
+ const medsIn=v=>typeof MEDS==='undefined'?[]:MEDS.filter(([id])=>{const p=MEDSYN[id];return p&&new RegExp(p).test(v)&&$('md_'+id)&&!$('md_'+id).checked});
+ // exames escritos no texto
+ const EXR=[[/(?:hb|hemoglobina)\s*[:=]?\s*(\d+(?:[.,]\d+)?)/,x=>{const lim=R.ageM!=null?(R.ageM<60?11:R.ageM<144?11.5:12):(sx()==='M'?13:12);return x<lim?`Hemoglobina ${x} g/dL: abaixo de ${lim}, sugere anemia (OMS). Veja ferritina, VCM e B12.`:`Hemoglobina ${x} g/dL: dentro do esperado.`}],
+  [/ferritina\s*[:=]?\s*(\d+(?:[.,]\d+)?)/,x=>x<15?`Ferritina ${x} ng/mL: estoque de ferro esgotado.`:x<30?`Ferritina ${x} ng/mL: estoque baixo (com inflamação, o corte sobe para 70 a 100).`:x>300?`Ferritina ${x} ng/mL: alta; pode ser inflamação, fígado ou excesso de ferro.`:`Ferritina ${x} ng/mL: adequada.`],
+  [/\bb12\s*[:=]?\s*(\d+(?:[.,]\d+)?)|vitamina b12\s*[:=]?\s*(\d+(?:[.,]\d+)?)/,x=>x<200?`Vitamina B12 ${x} pg/mL: deficiência.`:x<300?`Vitamina B12 ${x} pg/mL: limítrofe; considere ácido metilmalônico.`:`Vitamina B12 ${x} pg/mL: adequada.`],
+  [/(?:vitamina d|vit d|25 ?\(?oh\)? ?d)\s*[:=]?\s*(\d+(?:[.,]\d+)?)/,x=>x<20?`Vitamina D ${x} ng/mL: deficiência.`:x<30?`Vitamina D ${x} ng/mL: insuficiente para grupos de risco (SBEM: meta 30 a 60 em idosos e doenças ósseas).`:`Vitamina D ${x} ng/mL: adequada.`],
+  [/(?:folato|acido folico)\s*[:=]?\s*(\d+(?:[.,]\d+)?)/,x=>x<4?`Ácido fólico ${x} ng/mL: baixo.`:`Ácido fólico ${x} ng/mL: adequado.`],
+  [/\binr\s*[:=]?\s*(\d+(?:[.,]\d+)?)/,x=>`INR ${x}: se usa varfarina, mantenha a vitamina K das verduras constante ao longo da semana.`],
+  [/\bpth\s*[:=]?\s*(\d+(?:[.,]\d+)?)/,x=>x>65?`PTH ${x} pg/mL: elevado; veja vitamina D, cálcio e função renal.`:`PTH ${x} pg/mL: dentro da referência usual.`],
+  [/(?:albuminuria|relacao albumina\/?creatinina|\brac\b)\s*[:=]?\s*(\d+(?:[.,]\d+)?)/,x=>x>=300?`Albuminúria ${x} mg/g: muito aumentada.`:x>=30?`Albuminúria ${x} mg/g: aumentada (lesão renal); controle de pressão, glicemia e sal.`:`Albuminúria ${x} mg/g: normal.`],
+  [/(?:\bcalcio\b|\bca\b)\s*(?:total)?\s*[:=]?\s*(\d+(?:[.,]\d+)?)/,x=>x>20?null:x<8.5?`Cálcio ${x} mg/dL: baixo; corrija pela albumina.`:x>10.5?`Cálcio ${x} mg/dL: alto; avise o médico.`:`Cálcio ${x} mg/dL: normal.`],
+  [/magnesio\s*[:=]?\s*(\d+(?:[.,]\d+)?)/,x=>x<1.7?`Magnésio ${x} mg/dL: baixo; comum com diuréticos e omeprazol.`:`Magnésio ${x} mg/dL: normal.`],
+  [/zinco\s*[:=]?\s*(\d+(?:[.,]\d+)?)/,x=>x<70?`Zinco ${x} µg/dL: baixo.`:`Zinco ${x} µg/dL: normal.`]];
+ function sugs(id,el){
+  const v=z(el.value),out=[];if(v.trim().length<3&&!['diag','conduta'].includes(id))return out;
+  (RULES[id]||(id==='meds'?RULES.supl:[])).forEach(([re,f])=>{if(re.test(v)){const s=f(v);if(s)out.push(s)}});
+  if(id==='meds'||id==='supl'){medsIn(v).forEach(([mid,nome])=>out.push({t:`Reconheci ${nome}.`,md:mid}))}
+  if(id==='exames'){EXR.forEach(([re,f])=>{const m=v.match(re);if(m){const raw=m.slice(1).find(Boolean);const x=raw?parseFloat(raw.replace(',','.')):null;const t=raw?f(x):null;if(t)out.push(T(t.replace(/(\d)\.(\d)/g,'$1,$2')))}})}
+  if(id==='alerg'){const rt=recTxt();[['lactose|leite','leite ou derivados',/leite|iogurte|queijo|requeijao|manteiga|cafecomleite/],['gluten|celiac','alimentos com glúten',/pao|macarrao|bolo|biscoito|bolacha|trigo|cerveja|torrada|aveia/],['\\bovo\\b','ovo',/\bovo/],['amendoim','amendoim',/amendoim|pacoca/],['camarao|frutos do mar|peixe','peixe ou frutos do mar',/peixe|camarao|atum|sardinha|marisco/]].forEach(([a,n,re])=>{if(new RegExp(a).test(v)&&(/lactose|gluten|celiac/.test(a)||/alerg|aplv/.test(v))&&re.test(rt))out.push(T(`Atenção: aparece ${n} no recordatório.`))})}
+  if(id==='diag'&&!el.value.trim()){const d=[];
+   if(R.ic)d.push(`${R.ic[0]} pelo IMC (${fmt(R.imc)} kg/m²)`);else if(R.cimc)d.push(`${R.cimc[0]} pelo IMC para idade`);
+   if(R.pc&&R.pk>0)d.push(`perda de peso de ${fmt(R.pp)}% (${R.pc[0].toLowerCase()})`);
+   if(R.mna&&R.mna.ct)d.push(`MNA: ${R.mna.ct[0].toLowerCase()}`);else if(R.mna&&R.mna.c1)d.push(`MNA triagem: ${R.mna.c1[0].toLowerCase()}`);
+   if(R.glim&&R.glim.dx)d.push(`desnutrição ${R.glim.grave?'grave':'moderada'} pelo GLIM`);
+   if(R.cpRed)d.push('circunferência da panturrilha reduzida');
+   if(R.sarc&&(R.sarc.sf>=4||R.sarc.scal>=11))d.push('rastreio positivo para sarcopenia');
+   if(RC&&RC.n&&R.nec&&R.nec.kcal){const p=RC.t.kcal/R.nec.kcal*100;d.push(`ingestão de ${fmt(p,0)}% da energia estimada no recordatório`);if(R.peso&&R.nec.ptn)d.push(`proteína de ${fmt(RC.t.ptn/R.peso,2)} g/kg/dia`)}
+   const dc=(typeof DCKEYS!=='undefined'?DCKEYS:[]).filter(dcOn).map(k=>DCX[k][0].split(' (')[0].toLowerCase());if(dc.length)d.push('associado a '+dc.join(', '));
+   if(d.length){const s=d.join('; ');out.push({t:'Sugestão: '+s[0].toUpperCase()+s.slice(1)+'.',fill:s[0].toUpperCase()+s.slice(1)+'.'})}}
+  if(id==='conduta'){const c=deacc(el.value);(typeof SUG!=='undefined'?SUG:[]).filter(k=>TOP[k]&&!c.includes(deacc(TOP[k][0]))).slice(0,8).forEach(k=>out.push({t:TOP[k][0],add:k}))}
+  return out}
+ const IDS=['queixa','histpeso','prof','prepara','alerg','supl','meds','exames','interc','iatxt','diag','conduta'];
+ IDS.forEach(id=>{const el=$(id);if(!el)return;const lb=el.closest('label')||el;lb.insertAdjacentHTML('afterend',`<div class="asg" id="asg_${id}" aria-live="polite"></div>`)});
+ function draw(id){const el=$(id),box=$('asg_'+id);if(!el||!box)return;const L=sugs(id,el);
+  box.innerHTML=L.length?(id==='conduta'?'<span class="asl">Temas sugeridos para incluir:</span> ':'')+L.map((s,i)=>s.add?`<button type="button" class="chip addc" data-t="${s.add}">+ ${esc(s.t)}</button>`:`<span class="asi">${esc(s.t)}${s.top?` <a href="#ori-${s.top}" class="tl">ver orientação</a>`:''}${s.md?` <button type="button" class="chip" data-mdon="${s.md}">Marcar na lista</button>`:''}${s.fill?` <button type="button" class="chip" data-fill="${id}" data-i="${i}">Usar no campo</button>`:''}</span>`).join(''):'';
+  box._L=L}
+ const drawAll=()=>IDS.forEach(draw);
+ document.addEventListener('click',e=>{const m=e.target.closest('[data-mdon]');if(m){const c=$('md_'+m.dataset.mdon);if(c){c.checked=true;c.dispatchEvent(new Event('change',{bubbles:true}))}drawAll();return}
+  const f=e.target.closest('[data-fill]');if(f){const el=$(f.dataset.fill),s=$('asg_'+f.dataset.fill)._L[+f.dataset.i];el.value=(el.value.trim()?el.value.trim()+'\n':'')+s.fill;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));drawAll()}
+  if(e.target.closest('.addc'))setTimeout(drawAll)});
+ if(DCAPP!=='idoso')document.addEventListener('click',e=>{const b=e.target.closest('.addc');if(!b||!TOP[b.dataset.t])return;const [ti,bl]=TOP[b.dataset.t];const c=$('conduta');
+  if(c.value.includes(ti)){b.textContent='Já está na conduta';return}
+  c.value=(c.value.trim()?c.value.trim()+'\n\n':'')+ti+':\n'+bl.map(x=>'- '+x).join('\n');b.textContent='Adicionado';resumo();save()});
+ // água: cálculo ao lado do campo de copos
+ const cp=$('copos');if(cp){const g=cp.closest('.grid')||cp.closest('label');g.insertAdjacentHTML('afterend','<div class="agua" id="aguaCalc" aria-live="polite"></div>')}
+ function agua(){const b=$('aguaCalc');if(!b)return;const n=R.nec,c=num('copos');let meta=null,how='',alt='';
+  if(DCAPP==='idoso'){if(n){meta=Math.max(n.liqE||0,n.liq30||0);how=`30 ml × ${fmt(n.p)} kg = <b>${fmt(n.liq30/1000)} L</b>`;if(n.liqE)alt=`Mínimo ESPEN para ${sx()==='M'?'homens':'mulheres'}: <b>${fmt(n.liqE/1000)} L</b>. Vale o maior.`}}
+  else if(DCAPP==='adulto'){if(n){meta=n.liq;how=`35 ml × ${fmt(n.p)} kg = <b>${fmt(n.liq/1000)} L</b>`;if(n.efsa)alt=`Referência EFSA de água total (bebidas e alimentos): ${fmt(n.efsa/1000)} L.`}}
+  else{if(R.ageM!=null&&R.ageM<6){b.innerHTML='<p class="note">Em aleitamento materno exclusivo não se oferece água, chá nem suco antes dos 6 meses.</p>';return}
+   if(n&&n.hs){const p=n.p;meta=n.aiBeb||n.hs;how=`Holliday-Segar: ${p<=10?`100 ml × ${fmt(p,1)} kg`:p<=20?`1.000 ml + 50 ml × ${fmt(p-10,1)} kg`:`1.500 ml + 20 ml × ${fmt(p-20,1)} kg`} = <b>${fmt(n.hs/1000,2)} L</b> de líquidos no total`;
+    if(n.aiBeb)alt=`Ingestão adequada em bebidas (DRI): <b>${fmt(n.aiBeb/1000,1)} L</b>, usada como meta de água e bebidas.`}}
+  if(!meta){b.innerHTML='<p class="note">Preencha peso'+(DCAPP==='crianca'?', data de nascimento':'')+' e sexo para calcular quanto de água a pessoa precisa por dia.</p>';return}
+  const cop=Math.ceil(meta/200), pct=c!=null?c*200/meta*100:null;
+  b.innerHTML=`<div class="ah"><span>Meta de água por dia</span><b>${fmt(meta/1000,1)} L</b><span>cerca de ${cop} copos de 200 ml</span></div>
+   <p class="note">${how}. ${alt}</p>${c!=null?`<p class="${pct<80?'aw':'ak'}">Bebe hoje ${fmt(c*.2,1)} L (${fmt(pct,0)}% da meta)${pct<100?`: faltam cerca de ${Math.max(1,Math.ceil((meta-c*200)/200))} copos por dia.`:'.'}</p>`:''}`}
+ const upd=()=>{agua();drawAll()};
+ $('f').addEventListener('input',upd);$('f').addEventListener('change',upd);upd();
+}
 $('regerar').addEventListener('click',resumo);
 $('copiar').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('resumo').value);$('msg').textContent='Resumo copiado.'}catch(e){$('resumo').select();$('msg').textContent='Não foi possível copiar automaticamente: o texto está selecionado, use Copiar do teclado ou do menu.'}});
 let armed=false;
