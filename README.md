@@ -11,7 +11,8 @@ App web (PWA) de anamnese nutricional para consulta ambulatorial. O endereço pr
 - Tela inicial: [brunogarcianutricao.github.io/anamnese](https://brunogarcianutricao.github.io/anamnese/). Instalado no celular, é um app só, com as três fichas.
 - Funcionam offline depois do primeiro acesso.
 - O botão "Gerar PDF" salva o resumo da consulta em PDF.
-- Os dados preenchidos ficam salvos apenas no aparelho (localStorage), separados por ficha. Nada é enviado a servidores.
+- A aba "Plano alimentar" (`plano.js`) aceita fala ou texto, separa os alimentos por refeição e calcula energia e nutrientes.
+- Os dados preenchidos ficam salvos apenas no aparelho (localStorage), separados por ficha. O app não os envia a servidores. A exceção é o botão de áudio: a voz é transcrita pelo serviço do navegador ou do aparelho (Apple ou Google) e pode passar pela internet.
 
 As tabelas LMS da OMS usadas na ficha da criança vêm dos pacotes oficiais [anthro](https://github.com/WorldHealthOrganization/anthro) e [anthroplus](https://github.com/WorldHealthOrganization/anthroplus).
 
